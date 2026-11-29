@@ -20,7 +20,7 @@
     "@tiptap/extension-text-align": "^3.26.0",
     "@tresjs/nuxt": "5.9.0",
     "better-sqlite3": "^12.10.0",
-    "nuxt": "^4.4.7",
+    "nuxt": "^4.6.4",
     "pinia": "^3.0.4",
     "tailwindcss": "^4.3.0",
     "three": "^0.187.0",
