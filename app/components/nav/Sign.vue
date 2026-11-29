@@ -3,7 +3,6 @@ import HTooltip from '~/components/common/HTooltip.vue'
 import AuthLogin from '../auth/AuthLogin.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
-import AccountLogin from '../auth/method/AccountLogin.vue'
 
 type LoginPayload = {
   account: string
@@ -142,7 +141,6 @@ defineShortcuts({
         @request-passkey-options="handlePasskeyOptionsRequest"
         @passkey-assertion="handlePasskeyAssertion"
       />
-      <AccountLogin />
     </template>
   </UModal>
 </template>l

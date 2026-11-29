@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ToggleGroupItem } from '@nuxt/ui/components/ToggleGroup.vue'
+import AccountLogin from './method/AccountLogin.vue'
 
 type PasskeyAssertionPayload = {
   id: string
@@ -30,8 +31,6 @@ const items = ref<ToggleGroupItem[]>([
 
 const loginType = ref('account')
 const account = ref('')
-const password = ref('')
-const show = ref(false)
 
 const verifyCode = ref('')
 const codeCountdown = ref(0)
@@ -89,7 +88,6 @@ const emit = defineEmits<{
 const onLoginType = (value: string | undefined) => {
   if (value !== undefined && value !== loginType.value) {
     account.value = ''
-    password.value = ''
     verifyCode.value = ''
     emailFormatError.value = ''
     verifyCodeFormatError.value = ''
@@ -158,12 +156,6 @@ const clearLoginError = () => {
 }
 
 const isLoginDisabled = computed(() => {
-  // Account mode requires username/password; verify mode requires valid email/six-digit code.
-  // Passkey mode has no text fields and delegates authentication to the parent.
-  if (loginType.value === 'account') {
-    return !account.value.trim() || !password.value.trim()
-  }
-
   if (loginType.value === 'verify') {
     const email = account.value.trim()
     const code = verifyCode.value.trim()
@@ -178,15 +170,23 @@ const isLoginDisabled = computed(() => {
 })
 
 const onLogin = () => {
-  if (isLoginDisabled.value) {
+  if (loginType.value !== 'verify' || isLoginDisabled.value) {
     return
   }
 
   emit('login', {
     account: account.value,
-    password: password.value,
+    password: '',
     verifyCode: verifyCode.value,
     loginType: loginType.value
+  })
+}
+
+const onAccountLogin = (payload: { account: string, password: string }) => {
+  emit('login', {
+    ...payload,
+    verifyCode: '',
+    loginType: 'account'
   })
 }
 
@@ -322,64 +322,20 @@ onBeforeUnmount(() => {
     @update:model-value="onLoginType($event?.toString())"
   />
 
-  <!-- One form hosts the conditional password and email-code login flows. -->
+  <AccountLogin
+    v-if="loginType === 'account'"
+    :login-error="authProps.loginError"
+    @login="onAccountLogin"
+    @clear-errors="clearLoginError"
+  />
+
   <form
+    v-else-if="loginType === 'verify'"
     autocomplete="on"
     @submit.prevent="onLogin"
   >
-    <div v-if="loginType === 'account'">
-      <!-- These names and autocomplete values help password managers identify credentials. -->
-      <UInput
-        v-model="account"
-        name="username"
-        autocomplete="username"
-        maxlength="64"
-        class="w-[72%] min-w-36 max-sm:w-62"
-        :placeholder="$t('account')"
-        :ui="{
-          base: 'h-10 rounded-lg bg-transparent placeholder:text-[14px] ring-[0.34px] hover:ring-blue-500 focus-visible:ring-blue-500 focus-visible:outline-none mb-6',
-          trailing: 'pe-1',
-        }"
-        @update:model-value="clearLoginError"
-      />
-      <UInput
-        v-model="password"
-        name="password"
-        autocomplete="current-password"
-        maxlength="48"
-        class="w-[72%] min-w-36 max-sm:w-62"
-        :placeholder="$t('password')"
-        :type="show ? 'text' : 'password'"
-        :ui="{
-          base: `h-10 rounded-lg bg-transparent placeholder:text-[14px] placeholder:tracking-normal ring-[0.34px] hover:ring-blue-500 focus-visible:ring-blue-500 focus-visible:outline-none ${show ? '' : 'tracking-[-4px]'}`,
-          trailing: 'pe-1',
-        }"
-        @update:model-value="clearLoginError"
-      >
-        <template #trailing>
-          <UButton
-            type="button"
-            color="neutral"
-            variant="link"
-            size="lg"
-            :icon="show ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-            :aria-label="show ? 'Hide password' : 'Show password'"
-            :aria-pressed="show"
-            aria-controls="password"
-            @click="show = !show"
-          />
-        </template>
-      </UInput>
-      <p
-        v-if="authProps.loginError"
-        class="text-left text-[.8rem] text-red-500 mt-1 mx-auto w-[72%] min-w-36 max-sm:w-62"
-      >
-        {{ authProps.loginError }}
-      </p>
-    </div>
-
-    <div v-else-if="loginType === 'verify'">
-      <!-- Show local format errors or parent-reported errors beside the related fields. -->
+    <!-- Show local format errors or parent-reported errors beside the related fields. -->
+    <div>
       <div class="mb-6">
         <UInput
           v-model="account"
@@ -446,21 +402,19 @@ onBeforeUnmount(() => {
       </p>
     </div>
 
-    <div v-if="loginType === 'account' || loginType === 'verify'">
-      <UButton
-        type="submit"
-        :color="undefined"
-        class="
-          w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex
-          items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 active:bg-blue-700
+    <UButton
+      type="submit"
+      :color="undefined"
+      class="
+        w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex
+        items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 active:bg-blue-700
         disabled:hover:bg-blue-600 disabled:active:bg-blue-600 disabled:bg-blue-600
-          disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 text-white
-        "
-        :disabled="isLoginDisabled"
-      >
-        {{ $t('login') }}
-      </UButton>
-    </div>
+        disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 text-white
+      "
+      :disabled="isLoginDisabled"
+    >
+      {{ $t('login') }}
+    </UButton>
   </form>
 
   <!-- Account recovery and registration links are only relevant to password login. -->
