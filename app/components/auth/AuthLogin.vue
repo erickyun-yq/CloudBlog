@@ -313,7 +313,11 @@ onBeforeUnmount(() => {
     active-variant="solid"
     :ui="{
       root: 'mb-6',
-      item: 'text-lg max-sm:text-sm mx-3 px-0 rounded-none border-b-2 text-default/88 border-transparent hover:bg-transparent active:bg-transparent data-[state=on]:border-blue-700 data-[state=on]:text-blue-700 data-[state=on]:bg-transparent',
+      item: `
+        text-lg max-sm:text-sm mx-3 px-0 rounded-none border-b-2 text-default 
+        border-transparent hover:bg-transparent active:bg-transparent 
+        data-[state=on]:border-blue-700 data-[state=on]:text-blue-700 
+        data-[state=on]:bg-transparent`,
     }"
     @update:model-value="onLoginType($event?.toString())"
   />
@@ -446,7 +450,12 @@ onBeforeUnmount(() => {
       <UButton
         type="submit"
         :color="undefined"
-        class="w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 disabled:hover:bg-blue-600 disabled:active:bg-blue-600 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 active:bg-blue-700 text-white"
+        class="
+          w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex
+          items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 active:bg-blue-700
+        disabled:hover:bg-blue-600 disabled:active:bg-blue-600 disabled:bg-blue-600
+          disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 text-white
+        "
         :disabled="isLoginDisabled"
       >
         {{ $t('login') }}
@@ -482,7 +491,11 @@ onBeforeUnmount(() => {
       type="button"
       color="primary"
       icon="flowbite:fingerprint-solid"
-      class="w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 disabled:hover:bg-blue-600 active:bg-blue-700 text-white"
+      class="
+        w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex
+        items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 disabled:hover:bg-blue-600
+      active:bg-blue-700 text-white
+      "
       :disabled="isPasskeyAuthenticating"
       @click="onPasskeyLogin"
     >

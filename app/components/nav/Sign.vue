@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import HTooltip from '~/components/common/HTooltip.vue'
 import AuthLogin from '../auth/AuthLogin.vue'
+import { API_SUCCESS_CODE } from '~~/shared/types/api'
+import type { ApiResult } from '~~/shared/types/api'
+import AccountLogin from '../auth/method/AccountLogin.vue'
+
+type LoginPayload = {
+  account: string
+  password: string
+  verifyCode: string
+  loginType: string
+}
 
 const open = ref(false)
 const verifyCodeError = ref('')
@@ -11,6 +21,38 @@ const clearAuthErrors = () => {
   verifyCodeError.value = ''
   loginError.value = ''
   passkeyStatus.value = ''
+}
+
+const getLoginErrorMessage = (error: unknown) => {
+  if (typeof error === 'object' && error !== null && 'data' in error) {
+    const data = error.data
+    if (typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string') {
+      return data.message
+    }
+  }
+
+  return $t('loginFailed')
+}
+
+const handleLogin = async (payload: LoginPayload) => {
+  loginError.value = ''
+
+  try {
+    const result = await $fetch<ApiResult<{ username: string }>>('/api/auth/login', {
+      method: 'POST',
+      body: payload
+    })
+
+    if (result.code !== API_SUCCESS_CODE) {
+      loginError.value = result.message || $t('loginFailed')
+      return
+    }
+
+    open.value = false
+  }
+  catch (error) {
+    loginError.value = getLoginErrorMessage(error)
+  }
 }
 
 const handleRequestCode = (request: {
@@ -94,11 +136,13 @@ defineShortcuts({
         :verify-code-error="verifyCodeError"
         :login-error="loginError"
         :passkey-status="passkeyStatus"
+        @login="handleLogin"
         @clear-errors="clearAuthErrors"
         @request-code="handleRequestCode"
         @request-passkey-options="handlePasskeyOptionsRequest"
         @passkey-assertion="handlePasskeyAssertion"
       />
+      <AccountLogin />
     </template>
   </UModal>
 </template>l

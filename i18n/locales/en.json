@@ -32,6 +32,7 @@
     "passkeyAssertionReady": "Device assertion created; server verification is not connected.",
 
     "login": "Login in",
+    "loginFailed": "Sign-in failed. Check your credentials and try again.",
     "forgetPassword": "Forget Password",
     "noAccount": "No Account?",
     "signUp": "Sign Up"

@@ -32,6 +32,7 @@
     "passkeyAssertionReady": "设备签名已生成，尚未连接服务端验证。",
 
     "login": "登录",
+    "loginFailed": "登录失败，请检查账号信息后重试。",
     "forgetPassword": "忘记密码",
     "noAccount": "没有账号?",
     "signUp": "立即注册"

@@ -20,6 +20,14 @@ export default defineNuxtConfig({
     colorMode: false
   },
 
+  runtimeConfig: {
+    apiSecret: '',
+    backendUrl: 'http://localhost:8082',
+    public: {
+      backendUrl: 'http://localhost:8082'
+    }
+  },
+
   routeRules: {
     // 路由规则配置，详情见https://nuxtjs.org.cn/docs/4.x/guide/concepts/rendering#route-rules
     '/': { prerender: true },
