@@ -41,7 +41,8 @@ const handlePasskeyOptionsRequest = (request: {
       timeout: 60_000,
       userVerification: 'preferred'
     })
-  } catch {
+  }
+  catch {
     request.onError($t('passkeyFailed'))
   }
 }

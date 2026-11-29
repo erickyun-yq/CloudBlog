@@ -45,7 +45,6 @@ const emailFormatError = ref('')
 const requestCodeError = ref('')
 const emailError = computed(() => emailFormatError.value || requestCodeError.value)
 
-
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const verifyCodePattern = /^\d{6}$/
 const isEmailValid = computed(() => emailPattern.test(account.value.trim()))
@@ -264,9 +263,11 @@ const completePasskeyLogin = async (options: PublicKeyCredentialRequestOptions) 
         userHandle: response.userHandle ? toBase64Url(response.userHandle) : null
       }
     })
-  } catch {
+  }
+  catch {
     passkeyError.value = $t('passkeyFailed')
-  } finally {
+  }
+  finally {
     isPasskeyAuthenticating.value = false
   }
 }
