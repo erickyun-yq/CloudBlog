@@ -4,10 +4,10 @@ import TopBack from '../components/common/TopBack.vue'
 import Language from '../components/common/Language.vue'
 import Theme from '../components/common/Theme.vue'
 import Search from '~/components/common/Search.vue'
-import Console from '~/components/nav-po/Console.vue'
-import Station from '~/components/nav-po/Station.vue'
-import StationAll from '~/components/nav-po/StationAll.vue'
-import Sign from '~/components/nav-po/Sign.vue'
+import Console from '~/components/nav/Console.vue'
+import Station from '~/components/nav/Station.vue'
+import StationAll from '~/components/nav/StationAll.vue'
+import Sign from '~/components/nav/Sign.vue'
 </script>
 
 <template>
