@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ToggleGroupItem } from '@nuxt/ui/components/ToggleGroup.vue'
-import AccountLogin from './method/AccountLogin.vue'
-import PasskeyLogin from './method/PasskeyLogin.vue'
-import VerifyLogin from './method/VerifyLogin.vue'
+import AccountLogin from '~/components/common/auth/method/AccountLogin.vue'
+import PasskeyLogin from '~/components/common/auth/method/PasskeyLogin.vue'
+import VerifyLogin from '~/components/common/auth/method/VerifyLogin.vue'
+import AuthActions from '~/components/common/auth/reset/AuthActions.vue'
 import type { PasskeyAssertionPayload } from '~~/shared/types/passkey'
 
 const items = ref<ToggleGroupItem[]>([
@@ -89,12 +90,8 @@ const onAccountLogin = (payload: { account: string, password: string }) => {
   })
 }
 
-const onComponent = (value: string | undefined) => {
-  if (value !== undefined) {
-    emit('component', {
-      componentType: value
-    })
-  }
+const onComponent = (payload: { componentType: 'forgetPassword' | 'signUp' }) => {
+  emit('component', payload)
 }
 
 const onRequestPasskeyOptions = (request: {
@@ -119,7 +116,7 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
       item: `
         text-lg max-sm:text-sm mx-3 px-0 rounded-none border-b-2 text-default
         border-transparent hover:bg-transparent active:bg-transparent
-        data-[state=on]:border-blue-700 data-[state=on]:text-blue-700
+      data-[state=on]:border-blue-700 data-[state=on]:text-blue-700
         data-[state=on]:bg-transparent`,
     }"
     @update:model-value="onLoginType($event?.toString())"
@@ -132,6 +129,11 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
     @clear-errors="clearLoginError"
   />
 
+  <AuthActions
+    v-if="loginType === 'account'"
+    @component="onComponent"
+  />
+
   <VerifyLogin
     v-else-if="loginType === 'verify'"
     :login-error="authProps.loginError"
@@ -139,28 +141,6 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
     @request-code="onRequestCode"
     @clear-errors="clearLoginError"
   />
-
-  <!-- Account recovery and registration links are only relevant to password login. -->
-  <div
-    v-if="loginType === 'account'"
-    class="flex justify-between text-left text-sm mx-auto w-[72%] min-w-36 max-sm:w-62 mt-6"
-  >
-    <p
-      class="text-blue-700 cursor-pointer"
-      @click="onComponent('forgetPassword')"
-    >
-      {{ $t('forgetPassword') }}
-    </p>
-    <p>
-      {{ $t('noAccount') }}
-      <span
-        class="text-blue-700 cursor-pointer"
-        @click="onComponent('signUp')"
-      >
-        {{ $t('signUp') }}
-      </span>
-    </p>
-  </div>
 
   <PasskeyLogin
     v-if="loginType === 'passkey'"

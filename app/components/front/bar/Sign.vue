@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HTooltip from '~/components/common/HTooltip.vue'
-import AuthLogin from '../auth/AuthLogin.vue'
+import AuthLogin from '~/components/front/login/AuthLogin.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
 
