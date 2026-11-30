@@ -314,9 +314,9 @@ onBeforeUnmount(() => {
     :ui="{
       root: 'mb-6',
       item: `
-        text-lg max-sm:text-sm mx-3 px-0 rounded-none border-b-2 text-default 
-        border-transparent hover:bg-transparent active:bg-transparent 
-        data-[state=on]:border-blue-700 data-[state=on]:text-blue-700 
+        text-lg max-sm:text-sm mx-3 px-0 rounded-none border-b-2 text-default
+        border-transparent hover:bg-transparent active:bg-transparent
+        data-[state=on]:border-blue-700 data-[state=on]:text-blue-700
         data-[state=on]:bg-transparent`,
     }"
     @update:model-value="onLoginType($event?.toString())"
