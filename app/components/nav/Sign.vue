@@ -12,15 +12,19 @@ type LoginPayload = {
 }
 
 const open = ref(false)
-const verifyCodeError = ref('')
 const loginError = ref('')
 const passkeyStatus = ref('')
 
 const clearAuthErrors = () => {
-  verifyCodeError.value = ''
   loginError.value = ''
   passkeyStatus.value = ''
 }
+
+watch(open, (isOpen) => {
+  if (!isOpen) {
+    clearAuthErrors()
+  }
+})
 
 const getLoginErrorMessage = (error: unknown) => {
   if (typeof error === 'object' && error !== null && 'data' in error) {
@@ -132,7 +136,6 @@ defineShortcuts({
     </HTooltip>
     <template #body>
       <AuthLogin
-        :verify-code-error="verifyCodeError"
         :login-error="loginError"
         :passkey-status="passkeyStatus"
         @login="handleLogin"

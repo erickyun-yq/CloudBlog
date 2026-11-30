@@ -67,8 +67,9 @@ function onSubmit(event: FormSubmitEvent<Schema>) {
         v-model="state.account"
         name="username"
         autocomplete="username"
-        maxlength="28"
+        maxlength="64"
         class="w-full"
+        size="md"
         :placeholder="$t('account')"
         :ui="{
           base: `
@@ -91,6 +92,7 @@ function onSubmit(event: FormSubmitEvent<Schema>) {
         autocomplete="current-password"
         maxlength="48"
         class="w-full"
+        size="md"
         :placeholder="$t('password')"
         :type="showPassword ? 'text' : 'password'"
         :ui="{

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ToggleGroupItem } from '@nuxt/ui/components/ToggleGroup.vue'
 import AccountLogin from './method/AccountLogin.vue'
+import VerifyLogin from './method/VerifyLogin.vue'
 
 type PasskeyAssertionPayload = {
   id: string
@@ -30,37 +31,17 @@ const items = ref<ToggleGroupItem[]>([
 ])
 
 const loginType = ref('account')
-const account = ref('')
-
-const verifyCode = ref('')
-const codeCountdown = ref(0)
-const isRequestingCode = ref(false)
-const verifyCodeFormatError = ref('')
 
 const isPasskeyAuthenticating = ref(false)
 const passkeyError = ref('')
 
-const emailFormatError = ref('')
-const requestCodeError = ref('')
-const emailError = computed(() => emailFormatError.value || requestCodeError.value)
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const verifyCodePattern = /^\d{6}$/
-const isEmailValid = computed(() => emailPattern.test(account.value.trim()))
-
-// For the code field, show local format feedback before a server-reported error.
-const codeError = computed(() => verifyCodeFormatError.value || authProps.verifyCodeError || '')
-let codeCountdownTimer: ReturnType<typeof setInterval> | undefined
-
 const authProps = defineProps<{
   loginError?: string
-  verifyCodeError?: string
   componentType?: string
   passkeyStatus?: string
 }>()
 
-// The parent handles authentication and navigation. Request-code callbacks report
-// the asynchronous send result so this component can manage the resend cooldown.
+// The parent handles authentication and request-code transport.
 const emit = defineEmits<{
   'login': [payload: {
     account: string
@@ -87,99 +68,31 @@ const emit = defineEmits<{
 // Clear credentials, validation/server errors, and any active cooldown on mode changes.
 const onLoginType = (value: string | undefined) => {
   if (value !== undefined && value !== loginType.value) {
-    account.value = ''
-    verifyCode.value = ''
-    emailFormatError.value = ''
-    verifyCodeFormatError.value = ''
-    requestCodeError.value = ''
     passkeyError.value = ''
-    isRequestingCode.value = false
-    stopCodeCountdown()
     loginType.value = value
     emit('clear-errors')
   }
-}
-
-const stopCodeCountdown = () => {
-  if (codeCountdownTimer) {
-    clearInterval(codeCountdownTimer)
-    codeCountdownTimer = undefined
-  }
-  codeCountdown.value = 0
-}
-
-// Start the cooldown only after the parent confirms success. The shared stop helper
-// also clears the interval before restarting it or when the component unmounts.
-const startCodeCountdown = () => {
-  stopCodeCountdown()
-  codeCountdown.value = 60
-  codeCountdownTimer = setInterval(() => {
-    if (codeCountdown.value <= 1) {
-      stopCodeCountdown()
-      return
-    }
-
-    codeCountdown.value -= 1
-  }, 1000)
-}
-
-// Called on email blur and before requesting a code; empty input is handled by button state.
-const validateEmail = () => {
-  const value = account.value.trim()
-  emailFormatError.value = value && !emailPattern.test(value) ? $t('invalidEmail') : ''
-}
-
-// Editing the email clears local email/request errors and asks the parent to clear
-// stale server errors for the previous credentials.
-const clearEmailFormatError = () => {
-  emailFormatError.value = ''
-  requestCodeError.value = ''
-  emit('clear-errors')
-}
-
-// The verification code must contain exactly six digits; this runs when its input loses focus.
-const validateVerifyCode = () => {
-  const value = verifyCode.value.trim()
-  verifyCodeFormatError.value = value && !verifyCodePattern.test(value)
-    ? $t('invalidVerifyCode')
-    : ''
-}
-
-// Editing the code clears its local format error and any stale server error from the parent.
-const clearVerifyCodeFormatError = () => {
-  verifyCodeFormatError.value = ''
-  emit('clear-errors')
 }
 
 const clearLoginError = () => {
   emit('clear-errors')
 }
 
-const isLoginDisabled = computed(() => {
-  if (loginType.value === 'verify') {
-    const email = account.value.trim()
-    const code = verifyCode.value.trim()
-    return !email || !code || !emailPattern.test(email) || !verifyCodePattern.test(code)
-  }
-
-  if (loginType.value === 'passkey') {
-    return false
-  }
-
-  return true
-})
-
-const onLogin = () => {
-  if (loginType.value !== 'verify' || isLoginDisabled.value) {
-    return
-  }
-
+const onVerifyLogin = (payload: { email: string, verifyCode: string }) => {
   emit('login', {
-    account: account.value,
+    account: payload.email,
     password: '',
-    verifyCode: verifyCode.value,
-    loginType: loginType.value
+    verifyCode: payload.verifyCode,
+    loginType: 'verify'
   })
+}
+
+const onRequestCode = (request: {
+  email: string
+  onSuccess: () => void
+  onError: (message: string) => void
+}) => {
+  emit('request-code', request)
 }
 
 const onAccountLogin = (payload: { account: string, password: string }) => {
@@ -196,34 +109,6 @@ const onComponent = (value: string | undefined) => {
       componentType: value
     })
   }
-}
-
-const onRequestCode = () => {
-  validateEmail()
-
-  // Reject invalid email, duplicate requests, and active cooldowns before emitting
-  // the trimmed address to the parent.
-  if (!isEmailValid.value || isRequestingCode.value || codeCountdown.value > 0) {
-    return
-  }
-
-  requestCodeError.value = ''
-  const requestedEmail = account.value.trim()
-  isRequestingCode.value = true
-  emit('request-code', {
-    email: requestedEmail,
-    onSuccess: () => {
-      isRequestingCode.value = false
-      requestCodeError.value = ''
-      if (loginType.value === 'verify' && account.value.trim() === requestedEmail) {
-        startCodeCountdown()
-      }
-    },
-    onError: (message) => {
-      isRequestingCode.value = false
-      requestCodeError.value = message
-    }
-  })
 }
 
 const toBase64Url = (buffer: ArrayBuffer) => {
@@ -300,10 +185,6 @@ const onPasskeyLogin = () => {
     }
   })
 }
-
-onBeforeUnmount(() => {
-  stopCodeCountdown()
-})
 </script>
 
 <template>
@@ -329,93 +210,13 @@ onBeforeUnmount(() => {
     @clear-errors="clearLoginError"
   />
 
-  <form
+  <VerifyLogin
     v-else-if="loginType === 'verify'"
-    autocomplete="on"
-    @submit.prevent="onLogin"
-  >
-    <!-- Show local format errors or parent-reported errors beside the related fields. -->
-    <div>
-      <div class="mb-6">
-        <UInput
-          v-model="account"
-          name="email"
-          autocomplete="email"
-          maxlength="64"
-          class="w-[72%] min-w-36 max-sm:w-62"
-          type="email"
-          :disabled="isRequestingCode"
-          :placeholder="$t('email')"
-          :ui="{
-            base: 'h-10 rounded-lg bg-transparent placeholder:text-[14px] ring-[0.34px] hover:ring-blue-500 focus-visible:ring-blue-500 focus-visible:outline-none',
-            trailing: 'pe-1',
-          }"
-          @blur="validateEmail"
-          @update:model-value="clearEmailFormatError"
-        />
-        <p
-          v-if="emailError"
-          class="text-left text-[.8rem] text-red-500 mt-1 mx-auto w-[72%] min-w-36 max-sm:w-62"
-        >
-          {{ emailError }}
-        </p>
-      </div>
-      <UInput
-        v-model="verifyCode"
-        name="one-time-code"
-        autocomplete="one-time-code"
-        class="w-[72%] min-w-36 max-sm:w-62"
-        inputmode="numeric"
-        maxlength="6"
-        :placeholder="$t('code')"
-        :ui="{
-          base: 'h-10 rounded-lg bg-transparent placeholder:text-[14px] ring-[0.34px] hover:ring-blue-500 focus-visible:ring-blue-500 focus-visible:outline-none',
-          trailing: 'pe-1',
-        }"
-        @blur="validateVerifyCode"
-        @update:model-value="clearVerifyCodeFormatError"
-      >
-        <template #trailing>
-          <UButton
-            type="button"
-            :color="isEmailValid && codeCountdown === 0 && !isRequestingCode ? 'info' : 'neutral'"
-            variant="link"
-            class="px-2"
-            :disabled="!isEmailValid || codeCountdown > 0 || isRequestingCode"
-            @click="onRequestCode"
-          >
-            {{
-              codeCountdown > 0
-                ? $t('resendCodeCountdown', { seconds: codeCountdown })
-                : isRequestingCode
-                  ? $t('sendingCode')
-                  : $t('getCode')
-            }}
-          </UButton>
-        </template>
-      </UInput>
-      <p
-        v-if="codeError"
-        class="text-left text-[.8rem] text-red-500 mt-1 mx-auto w-[72%] min-w-36 max-sm:w-62"
-      >
-        {{ codeError }}
-      </p>
-    </div>
-
-    <UButton
-      type="submit"
-      :color="undefined"
-      class="
-        w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex
-        items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 active:bg-blue-700
-        disabled:hover:bg-blue-600 disabled:active:bg-blue-600 disabled:bg-blue-600
-        disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 text-white
-      "
-      :disabled="isLoginDisabled"
-    >
-      {{ $t('login') }}
-    </UButton>
-  </form>
+    :login-error="authProps.loginError"
+    @login="onVerifyLogin"
+    @request-code="onRequestCode"
+    @clear-errors="clearLoginError"
+  />
 
   <!-- Account recovery and registration links are only relevant to password login. -->
   <div
