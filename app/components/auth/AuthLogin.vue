@@ -1,19 +1,9 @@
 <script setup lang="ts">
 import type { ToggleGroupItem } from '@nuxt/ui/components/ToggleGroup.vue'
 import AccountLogin from './method/AccountLogin.vue'
+import PasskeyLogin from './method/PasskeyLogin.vue'
 import VerifyLogin from './method/VerifyLogin.vue'
-
-type PasskeyAssertionPayload = {
-  id: string
-  rawId: string
-  type: PublicKeyCredentialType
-  response: {
-    authenticatorData: string
-    clientDataJSON: string
-    signature: string
-    userHandle: string | null
-  }
-}
+import type { PasskeyAssertionPayload } from '~~/shared/types/passkey'
 
 const items = ref<ToggleGroupItem[]>([
   {
@@ -31,9 +21,6 @@ const items = ref<ToggleGroupItem[]>([
 ])
 
 const loginType = ref('account')
-
-const isPasskeyAuthenticating = ref(false)
-const passkeyError = ref('')
 
 const authProps = defineProps<{
   loginError?: string
@@ -68,7 +55,6 @@ const emit = defineEmits<{
 // Clear credentials, validation/server errors, and any active cooldown on mode changes.
 const onLoginType = (value: string | undefined) => {
   if (value !== undefined && value !== loginType.value) {
-    passkeyError.value = ''
     loginType.value = value
     emit('clear-errors')
   }
@@ -111,79 +97,15 @@ const onComponent = (value: string | undefined) => {
   }
 }
 
-const toBase64Url = (buffer: ArrayBuffer) => {
-  const bytes = new Uint8Array(buffer)
-  let binary = ''
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
-  }
-
-  return btoa(binary)
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '')
+const onRequestPasskeyOptions = (request: {
+  onSuccess: (options: PublicKeyCredentialRequestOptions) => void
+  onError: (message: string) => void
+}) => {
+  emit('request-passkey-options', request)
 }
 
-const completePasskeyLogin = async (options: PublicKeyCredentialRequestOptions) => {
-  try {
-    const credential = await navigator.credentials.get({ publicKey: options })
-    if (!(credential instanceof PublicKeyCredential)) {
-      throw new Error('No public-key credential was returned.')
-    }
-
-    if (!(credential.response instanceof AuthenticatorAssertionResponse)) {
-      throw new Error('No authenticator assertion was returned.')
-    }
-
-    const { response } = credential
-    // The authenticator returns a signed assertion; its private key never leaves the device.
-    emit('passkey-assertion', {
-      id: credential.id,
-      rawId: toBase64Url(credential.rawId),
-      type: 'public-key',
-      response: {
-        authenticatorData: toBase64Url(response.authenticatorData),
-        clientDataJSON: toBase64Url(response.clientDataJSON),
-        signature: toBase64Url(response.signature),
-        userHandle: response.userHandle ? toBase64Url(response.userHandle) : null
-      }
-    })
-  }
-  catch {
-    passkeyError.value = $t('passkeyFailed')
-  }
-  finally {
-    isPasskeyAuthenticating.value = false
-  }
-}
-
-const onPasskeyLogin = () => {
-  if (isPasskeyAuthenticating.value) {
-    return
-  }
-
-  passkeyError.value = ''
-  if (
-    typeof window === 'undefined'
-    || !window.isSecureContext
-    || typeof PublicKeyCredential === 'undefined'
-    || typeof navigator === 'undefined'
-    || !navigator.credentials?.get
-  ) {
-    passkeyError.value = $t('passkeyUnavailable')
-    return
-  }
-
-  isPasskeyAuthenticating.value = true
-  emit('request-passkey-options', {
-    onSuccess: (options) => {
-      void completePasskeyLogin(options)
-    },
-    onError: (message) => {
-      isPasskeyAuthenticating.value = false
-      passkeyError.value = message
-    }
-  })
+const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
+  emit('passkey-assertion', assertion)
 }
 </script>
 
@@ -240,35 +162,10 @@ const onPasskeyLogin = () => {
     </p>
   </div>
 
-  <!-- Passkey authentication is delegated to the parent through the login event. -->
-  <div v-if="loginType === 'passkey'">
-    <UButton
-      type="button"
-      color="primary"
-      icon="flowbite:fingerprint-solid"
-      class="
-        w-[72%] mt-6 h-9 min-w-36 max-sm:w-62 rounded-full text-[1rem] max-sm:text-sm line-flex
-        items-center justify-center bg-blue-600 enabled:hover:bg-blue-700 disabled:hover:bg-blue-600
-      active:bg-blue-700 text-white
-      "
-      :disabled="isPasskeyAuthenticating"
-      @click="onPasskeyLogin"
-    >
-      <span class="mt-0.5">
-        {{ isPasskeyAuthenticating ? $t('passkeyAuthenticating') : $t('passkeyLogin') }}
-      </span>
-    </UButton>
-    <p
-      v-if="passkeyError"
-      class="text-left text-[.8rem] text-red-500 mt-1 mx-auto w-[72%] min-w-36 max-sm:w-62"
-    >
-      {{ passkeyError }}
-    </p>
-    <p
-      v-if="authProps.passkeyStatus"
-      class="text-left text-[.8rem] text-green-600 mt-1 mx-auto w-[72%] min-w-36 max-sm:w-62"
-    >
-      {{ authProps.passkeyStatus }}
-    </p>
-  </div>
+  <PasskeyLogin
+    v-if="loginType === 'passkey'"
+    :passkey-status="authProps.passkeyStatus"
+    @request-passkey-options="onRequestPasskeyOptions"
+    @passkey-assertion="onPasskeyAssertion"
+  />
 </template>
