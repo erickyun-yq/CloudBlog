@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type AuthAction = 'forgetPassword' | 'signUp'
+type AuthAction = 'forget-type' | 'register-type'
 
 const emit = defineEmits<{
   component: [payload: { componentType: AuthAction }]
@@ -13,12 +13,12 @@ const onAction = (componentType: AuthAction) => {
 <template>
   <div
     class="
-         flex justify-between text-left text-sm mx-auto w-[72%]
-         min-w-36 max-sm:w-62 mt-2.5 max-sm:justify-end"
+      flex justify-between text-left text-sm mx-auto w-[72%]
+      min-w-36 max-sm:w-62 mt-2.5 max-sm:justify-end"
   >
     <p
       class="text-blue-700 cursor-pointer"
-      @click="onAction('forgetPassword')"
+      @click="onAction('forget-type')"
     >
       {{ $t('forgetPassword') }}
     </p>
@@ -26,7 +26,7 @@ const onAction = (componentType: AuthAction) => {
       {{ $t('noAccount') }}
       <span
         class="text-blue-700 cursor-pointer"
-        @click="onAction('signUp')"
+        @click="onAction('register-type')"
       >
         {{ $t('signUp') }}
       </span>
@@ -40,7 +40,7 @@ const onAction = (componentType: AuthAction) => {
         line-flex items-center justify-center text-blue-600 sm:hidden
         flex border border-blue-600 bg-transparent active:bg-transparent
       "
-      @click="onAction('signUp')"
+      @click="onAction('register-type')"
     >
       {{ $t('signUp') }}
     </UButton>

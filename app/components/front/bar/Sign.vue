@@ -15,6 +15,7 @@ type LoginPayload = {
 const open = ref(false)
 const loginError = ref('')
 const passkeyStatus = ref('')
+const useType = ref('login-type')
 
 const clearAuthErrors = () => {
   loginError.value = ''
@@ -102,6 +103,10 @@ const handlePasskeyAssertion = (assertion: { response: { signature: string } }) 
 defineShortcuts({
   o: () => open.value = !open.value
 })
+
+const handleComponent = (payload: { componentType: string }) => {
+  useType.value = payload.componentType
+}
 </script>
 
 <template>
@@ -118,7 +123,7 @@ defineShortcuts({
     }"
     :ui="{
       content: `
-        w-[88dvw] h-150 max-sm:h-[77dvh] min-w-88 max-w-md max-h-none 
+        w-[88dvw] h-150 max-sm:h-[77dvh] min-w-88 max-w-md max-h-none
         rounded-2xl ring-0 flex flex-col`,
       header: `border-0 px-3! py-3`,
       wrapper: `px-0 py-0`,
@@ -131,7 +136,9 @@ defineShortcuts({
     >
       <UButton
         v-bind="triggerProps"
-        class="flex justify-center items-center rounded-md min-w-11 max-h-7 ring-0 max-md:bg-transparent max-md:min-w-6"
+        class="
+          flex justify-center items-center rounded-md min-w-11 max-h-7 
+          ring-0 max-md:bg-transparent max-md:min-w-6"
         :class="'bg-(--ui-nav-cpt-bg) hover:text-highlighted max-md:hover:bg-transparent'"
         color="neutral"
         variant="subtle"
@@ -140,16 +147,25 @@ defineShortcuts({
       />
     </HTooltip>
     <template #body>
-      <AuthLogin
-        :login-error="loginError"
-        :passkey-status="passkeyStatus"
-        @login="handleLogin"
-        @clear-errors="clearAuthErrors"
-        @request-code="handleRequestCode"
-        @request-passkey-options="handlePasskeyOptionsRequest"
-        @passkey-assertion="handlePasskeyAssertion"
-      />
-      <OAuth class="mt-auto w-full" />
+      <div
+        v-if="useType === 'login-type'"
+        class="flex-1 flex flex-col"
+      >
+        <AuthLogin
+          :login-error="loginError"
+          :passkey-status="passkeyStatus"
+          @component="handleComponent"
+          @login="handleLogin"
+          @clear-errors="clearAuthErrors"
+          @request-code="handleRequestCode"
+          @request-passkey-options="handlePasskeyOptionsRequest"
+          @passkey-assertion="handlePasskeyAssertion"
+        />
+        <OAuth
+          class="mt-auto w-full"
+          @oauth-login=""
+        />
+      </div>
     </template>
   </UModal>
 </template>l

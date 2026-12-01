@@ -90,7 +90,7 @@ const onAccountLogin = (payload: { account: string, password: string }) => {
   })
 }
 
-const onComponent = (payload: { componentType: 'forgetPassword' | 'signUp' }) => {
+const onComponent = (payload: { componentType: 'forget-type' | 'register-type' }) => {
   emit('component', payload)
 }
 
