@@ -39,5 +39,7 @@
     "loginFailed": "Sign-in failed. Check your credentials and try again.",
     "forgetPassword": "Forget Password",
     "noAccount": "No Account?",
-    "signUp": "Sign Up"
+    "signUp": "Sign Up",
+
+    "oauthLogin": "Third-Party Sign In"
 }

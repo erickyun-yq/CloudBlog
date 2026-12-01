@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OAuth from '~/components/common/auth/method/OAuth.vue'
 import HTooltip from '~/components/common/HTooltip.vue'
 import AuthLogin from '~/components/front/login/AuthLogin.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
@@ -109,15 +110,19 @@ defineShortcuts({
     close-icon="mingcute:close-fill"
     :close="{
       ui: {
-        base: 'px-0! py-0! hover:bg-transparent w-7.5 h-7.5 rounded-full ring-1 ring-black/5 dark:ring-white/5 flex justify-center',
-        leadingIcon: 'h-5.5 w-5.5 hover:opacity-80 opacity-30',
+        base: `
+          px-0! py-0! hover:bg-transparent w-7.5 h-7.5 rounded-full ring-1
+          ring-black/5 dark:ring-white/5 flex justify-center`,
+        leadingIcon: `h-5.5 w-5.5 hover:opacity-80 opacity-30`,
       },
     }"
     :ui="{
-      content: 'w-[88dvw] h-150  max-sm:h-[77dvh] min-w-88 max-w-md max-h-none rounded-2xl ring-0',
-      header: 'border-0 px-3! py-3',
-      wrapper: 'px-0 py-0',
-      body: 'px-3! py-3! text-center',
+      content: `
+        w-[88dvw] h-150 max-sm:h-[77dvh] min-w-88 max-w-md max-h-none 
+        rounded-2xl ring-0 flex flex-col`,
+      header: `border-0 px-3! py-3`,
+      wrapper: `px-0 py-0`,
+      body: `flex-1 flex flex-col px-3! py-3! text-center`,
     }"
   >
     <HTooltip
@@ -144,6 +149,7 @@ defineShortcuts({
         @request-passkey-options="handlePasskeyOptionsRequest"
         @passkey-assertion="handlePasskeyAssertion"
       />
+      <OAuth class="mt-auto w-full" />
     </template>
   </UModal>
 </template>l

@@ -112,9 +112,9 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
     :items="items"
     active-variant="solid"
     :ui="{
-      root: 'mb-6',
+      root: 'mb-6 flex w-full justify-center gap-8 max-sm:gap-6',
       item: `
-        text-lg max-sm:text-sm mx-3 px-0 rounded-none border-b-2 text-default
+        text-lg max-sm:text-[1rem] px-0 rounded-none border-b-2 text-default
         border-transparent hover:bg-transparent active:bg-transparent
       data-[state=on]:border-blue-700 data-[state=on]:text-blue-700
         data-[state=on]:bg-transparent`,

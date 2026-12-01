@@ -39,5 +39,7 @@
     "loginFailed": "登录失败，请检查账号信息后重试。",
     "forgetPassword": "忘记密码",
     "noAccount": "没有账号?",
-    "signUp": "立即注册"
+    "signUp": "立即注册",
+
+    "oauthLogin": "第三方账号登录"
 }
