@@ -21,12 +21,12 @@ const oauthLogin = async (type: oauth) => {
     <div class="w-full flex justify-evenly items-center mb-2">
       <UIcon
         name="thesvg-color:gitee"
-        class="text-[1.8rem]"
+        class="text-[1.8rem] cursor-pointer"
         @click="oauthLogin('gitee')"
       />
       <UIcon
-        name="logos:github-icon"
-        class="text-[1.8rem]"
+        name="uiw:github"
+        class="text-[1.8rem] cursor-pointer text-default"
         @click="oauthLogin('github')"
       />
     </div>

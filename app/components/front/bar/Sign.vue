@@ -5,6 +5,7 @@ import HTooltip from '~/components/common/HTooltip.vue'
 import AuthLogin from '~/components/front/login/AuthLogin.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
+import ForgetPassword from '../login/ForgetPassword.vue'
 
 type LoginPayload = {
   account: string
@@ -149,7 +150,7 @@ watch(open, (isOpen) => {
       />
     </HTooltip>
     <template #body>
-      <AuthLogo />
+      <AuthLogo :type="useType" />
       <div
         v-if="useType === 'login-type'"
         class="flex-1 flex flex-col"
@@ -168,6 +169,12 @@ watch(open, (isOpen) => {
           class="mt-auto w-full"
           @oauth-login=""
         />
+      </div>
+      <div
+        v-if="useType === 'forget-type'"
+        class="flex-1 flex flex-col"
+      >
+        <ForgetPassword />
       </div>
     </template>
   </UModal>

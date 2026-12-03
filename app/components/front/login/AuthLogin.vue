@@ -3,7 +3,7 @@ import type { ToggleGroupItem } from '@nuxt/ui/components/ToggleGroup.vue'
 import AccountLogin from '~/components/common/auth/method/AccountLogin.vue'
 import PasskeyLogin from '~/components/common/auth/method/PasskeyLogin.vue'
 import VerifyLogin from '~/components/common/auth/method/VerifyLogin.vue'
-import AuthActions from '~/components/common/auth/reset/AuthActions.vue'
+import AuthActions from '~/components/common/auth/AuthActions.vue'
 import type { PasskeyAssertionPayload } from '~~/shared/types/passkey'
 
 const items = ref<ToggleGroupItem[]>([

@@ -11,7 +11,9 @@
     "station": "站点导航",
     "signIn": "登录",
 
-    "authLogo": "欢迎登录我的小栈",
+    "authLogo": "欢迎登录小栈",
+    "forgetLogo": "请重新重置你的密码",
+    "signUpLogo": "欢迎注册小栈",
 
     "accountLogin": "账号登录",
     "account": "请输入用户名/邮箱",
@@ -26,7 +28,7 @@
     "invalidEmail": "请输入有效的邮箱地址",
     "getCode": "获取验证码",
     "sendingCode": "发送中...",
-    "resendCodeCountdown": "{seconds}s 后获取",
+    "resendCodeCountdown": "{seconds}s 后可重发",
     "code": "请输入验证码",
     "invalidVerifyCode": "验证码必须为 6 位数字",
 
@@ -43,5 +45,8 @@
     "noAccount": "没有账号?",
     "signUp": "立即注册",
 
-    "oauthLogin": "第三方账号登录"
+    "oauthLogin": "第三方账号登录",
+
+    "forgetIdentity": "验证身份",
+    "forgetReset": "重置密码"
 }

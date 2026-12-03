@@ -11,7 +11,9 @@
     "station": "Station Navigation",
     "signIn": "Sign In",
 
-    "authLogo": "Welcome to my SmallStack",
+    "authLogo": "Welcome to SmallStack",
+    "forgetLogo": "Reset your password.",
+    "signUpLogo": "Welcome to register SmallStack",
 
     "accountLogin": "Password",
     "account": "Enter your username/email.",
@@ -43,5 +45,8 @@
     "noAccount": "No Account?",
     "signUp": "Sign Up",
 
-    "oauthLogin": "Third-Party Sign In"
+    "oauthLogin": "Third-Party Sign In",
+
+    "forgetIdentity": "Verify Identity",
+    "forgetReset": "Reset Password"
 }
