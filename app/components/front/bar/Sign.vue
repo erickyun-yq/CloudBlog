@@ -174,7 +174,7 @@ watch(open, (isOpen) => {
         v-if="useType === 'forget-type'"
         class="flex-1 flex flex-col"
       >
-        <ForgetPassword />
+        <ForgetPassword @component="handleComponent" />
       </div>
     </template>
   </UModal>

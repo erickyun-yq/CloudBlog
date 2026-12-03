@@ -48,5 +48,7 @@
     "oauthLogin": "第三方账号登录",
 
     "forgetIdentity": "验证身份",
-    "forgetReset": "重置密码"
+    "forgetReset": "重置密码",
+    "confirm": "确认",
+    "cancel": "取消"
 }

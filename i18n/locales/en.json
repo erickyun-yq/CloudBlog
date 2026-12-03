@@ -48,5 +48,7 @@
     "oauthLogin": "Third-Party Sign In",
 
     "forgetIdentity": "Verify Identity",
-    "forgetReset": "Reset Password"
+    "forgetReset": "Reset Password",
+    "confirm": "ok",
+    "cancel": "cancel"
 }
