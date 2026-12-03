@@ -11,6 +11,8 @@
     "station": "Station Navigation",
     "signIn": "Sign In",
 
+    "authLogo": "Welcome to my SmallStack",
+
     "accountLogin": "Password",
     "account": "Enter your username/email.",
     "invalidLoginAccount": "Use Chinese/English letters, digits, underscores, or hyphens for usernames; enter a valid email address.",

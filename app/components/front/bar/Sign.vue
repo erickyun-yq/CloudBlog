@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AuthLogo from '~/components/common/auth/AuthLogo.vue'
 import OAuth from '~/components/common/auth/method/OAuth.vue'
 import HTooltip from '~/components/common/HTooltip.vue'
 import AuthLogin from '~/components/front/login/AuthLogin.vue'
@@ -21,12 +22,6 @@ const clearAuthErrors = () => {
   loginError.value = ''
   passkeyStatus.value = ''
 }
-
-watch(open, (isOpen) => {
-  if (!isOpen) {
-    clearAuthErrors()
-  }
-})
 
 const getLoginErrorMessage = (error: unknown) => {
   if (typeof error === 'object' && error !== null && 'data' in error) {
@@ -107,6 +102,13 @@ defineShortcuts({
 const handleComponent = (payload: { componentType: string }) => {
   useType.value = payload.componentType
 }
+
+watch(open, (isOpen) => {
+  if (!isOpen) {
+    clearAuthErrors()
+    useType.value = 'login-type'
+  }
+})
 </script>
 
 <template>
@@ -137,7 +139,7 @@ const handleComponent = (payload: { componentType: string }) => {
       <UButton
         v-bind="triggerProps"
         class="
-          flex justify-center items-center rounded-md min-w-11 max-h-7 
+          flex justify-center items-center rounded-md min-w-11 max-h-7
           ring-0 max-md:bg-transparent max-md:min-w-6"
         :class="'bg-(--ui-nav-cpt-bg) hover:text-highlighted max-md:hover:bg-transparent'"
         color="neutral"
@@ -147,6 +149,7 @@ const handleComponent = (payload: { componentType: string }) => {
       />
     </HTooltip>
     <template #body>
+      <AuthLogo />
       <div
         v-if="useType === 'login-type'"
         class="flex-1 flex flex-col"

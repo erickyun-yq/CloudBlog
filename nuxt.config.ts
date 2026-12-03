@@ -77,6 +77,12 @@ export default defineNuxtConfig({
     defaultLocale: 'zh',
   },
 
+  icon: {
+    customCollections: [
+      { prefix: 'my-icon', dir: './app/assets/icons' },
+    ],
+  },
+
   pinia: {
     storesDirs: ['./stores/**'],
   },
