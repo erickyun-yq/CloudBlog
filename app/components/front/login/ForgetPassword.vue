@@ -22,7 +22,7 @@ const items = ref<StepperItem[]>([
 ])
 
 const emit = defineEmits<{
-  'component': [payload: {
+  component: [payload: {
     componentType: string
   }]
 }>()

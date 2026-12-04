@@ -15,7 +15,6 @@ const schema = v.object({
     v.check(value => value.length === 0 || verifyCodePattern.test(value.trim()), $t('invalidVerifyCode'))
   )
 })
-
 type Schema = v.InferOutput<typeof schema>
 
 const props = defineProps<{
@@ -151,7 +150,7 @@ onBeforeUnmount(stopCodeCountdown)
 
     <UFormField
       name="verifyCode"
-      size="sm"
+      size="md"
       class="mx-auto w-[72%] min-w-36 max-sm:w-62"
       :ui="{ error: 'text-left' }"
     >
