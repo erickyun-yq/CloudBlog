@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import * as v from 'valibot'
 import type { FormSubmitEvent } from '@nuxt/ui'
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const verifyCodePattern = /^\d{6}$/
+import { isValidEmail, isValidVerifyCode } from '~~/shared/utils/auth-validation'
 
 const schema = v.object({
   email: v.pipe(
     v.string(),
-    v.check(value => value.length === 0 || emailPattern.test(value.trim()), $t('invalidEmail'))
+    v.check(value => value.length === 0 || isValidEmail(value.trim()), $t('invalidEmail'))
   ),
   verifyCode: v.pipe(
     v.string(),
-    v.check(value => value.length === 0 || verifyCodePattern.test(value.trim()), $t('invalidVerifyCode'))
+    v.check(value => value.length === 0 || isValidVerifyCode(value.trim()), $t('invalidVerifyCode'))
   )
 })
 
@@ -42,8 +40,8 @@ const isRequestingCode = ref(false)
 const requestCodeError = ref('')
 let codeCountdownTimer: ReturnType<typeof setInterval> | undefined
 
-const isEmailValid = computed(() => emailPattern.test(state.email.trim()))
-const isVerifyCodeValid = computed(() => verifyCodePattern.test(state.verifyCode.trim()))
+const isEmailValid = computed(() => isValidEmail(state.email.trim()))
+const isVerifyCodeValid = computed(() => isValidVerifyCode(state.verifyCode.trim()))
 const isLoginDisabled = computed(() => !isEmailValid.value || !isVerifyCodeValid.value)
 
 const stopCodeCountdown = () => {
@@ -75,7 +73,7 @@ const clearEmailErrors = () => {
 const onSubmit = (event: FormSubmitEvent<Schema>) => {
   const email = event.data.email.trim()
   const verifyCode = event.data.verifyCode.trim()
-  if (!emailPattern.test(email) || !verifyCodePattern.test(verifyCode)) {
+  if (!isValidEmail(email) || !isValidVerifyCode(verifyCode)) {
     return
   }
 

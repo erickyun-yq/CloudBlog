@@ -1,53 +1,81 @@
 <script setup lang="ts">
 import * as v from 'valibot'
 import type { FormSubmitEvent } from '@nuxt/ui'
+import { isValidEmail, isValidVerifyCode } from '~~/shared/utils/auth-validation'
+import type { RequestCodeResult } from '~~/shared/types/auth'
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const verifyCodePattern = /^\d{6}$/
-
-const schema = v.object({
-  email: v.pipe(
-    v.string(),
-    v.check(value => value.length === 0 || emailPattern.test(value.trim()), $t('invalidEmail'))
-  ),
-  verifyCode: v.pipe(
-    v.string(),
-    v.check(value => value.length === 0 || verifyCodePattern.test(value.trim()), $t('invalidVerifyCode'))
-  )
-})
-type Schema = v.InferOutput<typeof schema>
-
-const props = defineProps<{
-  verifyAccountErr?: string
-}>()
-
-const emit = defineEmits<{
-  'verify-account': [payload: { email: string, verifyCode: string }]
-  'clear-errors': []
-  'request-code': [payload: {
-    email: string
-    onSuccess: () => void
-    onError: (message: string) => void
-  }]
-  'cancel': [payload: {
-    isCancel: boolean
-  }]
-}>()
-
+/**
+ * Valibot schema for form validation.
+ * It checks that the email is valid and that the verification code is exactly 6 digits.
+ */
 const state = reactive({
   email: '',
   verifyCode: ''
 })
 
-const codeCountdown = ref(0)
-const isRequestingCode = ref(false)
-const requestCodeError = ref('')
-let codeCountdownTimer: ReturnType<typeof setInterval> | undefined
-
-const isEmailValid = computed(() => emailPattern.test(state.email.trim()))
-const isVerifyCodeValid = computed(() => verifyCodePattern.test(state.verifyCode.trim()))
+const schema = v.object({
+  email: v.pipe(
+    v.string(),
+    v.check(value => value.length === 0 || isValidEmail(value.trim()), $t('invalidEmail'))
+  ),
+  verifyCode: v.pipe(
+    v.string(),
+    v.check(value => value.length === 0 || isValidVerifyCode(value.trim()), $t('invalidVerifyCode'))
+  )
+})
+type Schema = v.InferOutput<typeof schema>
+const isEmailValid = computed(() => isValidEmail(state.email.trim()))
+const isVerifyCodeValid = computed(() => isValidVerifyCode(state.verifyCode.trim()))
 const isLoginDisabled = computed(() => !isEmailValid.value || !isVerifyCodeValid.value)
 
+/**
+ * Change status passed in by parent component.
+ * @param verifyAccountErr - The error message for verification account issues.
+ * @param requestCode - A function to request a verification code for the given email.
+ */
+const props = defineProps<{
+  verifyAccountErr?: string
+  requestCode: (email: string) => Promise<RequestCodeResult>
+}>()
+
+/**
+ * Emits events to parent component.
+ * @event verify-account - Emitted when the user submits the form with a valid email and verification code.
+ * @event clear-errors - Emitted when the user starts typing in the email or verification code
+ * @event cancel - Emitted when the user cancels the verification process.
+ */
+const emit = defineEmits<{
+  'verify-account': [payload: { email: string, verifyCode: string }]
+  'clear-errors': []
+  'cancel': [payload: {
+    isCancel: boolean
+  }]
+}>()
+
+const requestCodeError = ref('')
+const isRequestingCode = ref(false)
+
+const clearEmailErrors = () => {
+  requestCodeError.value = ''
+  emit('clear-errors')
+}
+
+const getRequestCodeErrorMessage = (error: unknown) => {
+  if (typeof error === 'object' && error !== null && 'data' in error) {
+    const data = error.data
+    if (typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string') {
+      return data.message
+    }
+  }
+
+  return $t('requestCodeFailed')
+}
+
+/**
+ * Handles the countdown timer for requesting a new verification code.
+ */
+const codeCountdown = ref(0)
+let codeCountdownTimer: ReturnType<typeof setInterval> | undefined
 const stopCodeCountdown = () => {
   if (codeCountdownTimer) {
     clearInterval(codeCountdownTimer)
@@ -69,22 +97,7 @@ const startCodeCountdown = () => {
   }, 1000)
 }
 
-const clearEmailErrors = () => {
-  requestCodeError.value = ''
-  emit('clear-errors')
-}
-
-const onSubmit = (event: FormSubmitEvent<Schema>) => {
-  const email = event.data.email.trim()
-  const verifyCode = event.data.verifyCode.trim()
-  if (!emailPattern.test(email) || !verifyCodePattern.test(verifyCode)) {
-    return
-  }
-
-  emit('verify-account', { email, verifyCode })
-}
-
-const onRequestCode = () => {
+const onRequestCode = async () => {
   if (!isEmailValid.value || isRequestingCode.value || codeCountdown.value > 0) {
     return
   }
@@ -92,20 +105,33 @@ const onRequestCode = () => {
   requestCodeError.value = ''
   const requestedEmail = state.email.trim()
   isRequestingCode.value = true
-  emit('request-code', {
-    email: requestedEmail,
-    onSuccess: () => {
-      isRequestingCode.value = false
-      requestCodeError.value = ''
-      if (state.email.trim() === requestedEmail) {
-        startCodeCountdown()
-      }
-    },
-    onError: (message) => {
-      isRequestingCode.value = false
-      requestCodeError.value = message
+  try {
+    const result = await props.requestCode(requestedEmail)
+    if (!result.success) {
+      requestCodeError.value = result.message
+      return
     }
-  })
+
+    if (state.email.trim() === requestedEmail) {
+      startCodeCountdown()
+    }
+  }
+  catch (error) {
+    requestCodeError.value = getRequestCodeErrorMessage(error)
+  }
+  finally {
+    isRequestingCode.value = false
+  }
+}
+
+const onSubmit = (event: FormSubmitEvent<Schema>) => {
+  const email = event.data.email.trim()
+  const verifyCode = event.data.verifyCode.trim()
+  if (!isValidEmail(email) || !isValidVerifyCode(verifyCode)) {
+    return
+  }
+
+  emit('verify-account', { email, verifyCode })
 }
 
 const onCancel = () => {
@@ -140,8 +166,8 @@ onBeforeUnmount(stopCodeCountdown)
         :placeholder="$t('email')"
         :ui="{
           base: `
-            h-10 rounded-lg bg-transparent placeholder:text-[14px] ring-[0.34px] hover:ring-blue-500
-          focus-visible:ring-blue-500 focus-visible:outline-none`,
+            h-10 rounded-lg bg-transparent placeholder:text-[14px] hover:ring-blue-500
+          focus-visible:ring-blue-500 focus-visible:outline-none  ring-[0.34px]`,
           trailing: `pe-1`,
         }"
         @update:model-value="clearEmailErrors"
@@ -165,8 +191,8 @@ onBeforeUnmount(stopCodeCountdown)
         :placeholder="$t('code')"
         :ui="{
           base: `
-            h-10 rounded-lg bg-transparent placeholder:text-[14px] ring-[0.34px] hover:ring-blue-500
-          focus-visible:ring-blue-500 focus-visible:outline-none`,
+            h-10 rounded-lg bg-transparent placeholder:text-[14px] hover:ring-blue-500
+          focus-visible:ring-blue-500 focus-visible:outline-none ring-[0.34px]`,
           trailing: 'pe-1',
         }"
         @update:model-value="emit('clear-errors')"
@@ -192,12 +218,20 @@ onBeforeUnmount(stopCodeCountdown)
       </UInput>
     </UFormField>
 
-    <p
-      v-if="props.verifyAccountErr"
-      class="text-left text-[.8rem] text-red-500 mx-auto w-[72%] min-w-36 max-sm:w-62"
-    >
-      {{ props.verifyAccountErr }}
-    </p>
+    <div class="mx-auto w-[72%] min-w-36 max-sm:w-62 space-y-1">
+      <p
+        v-if="requestCodeError"
+        class="text-left text-[.8rem] text-red-500"
+      >
+        {{ requestCodeError }}
+      </p>
+      <p
+        v-if="props.verifyAccountErr"
+        class="text-left text-[.8rem] text-red-500"
+      >
+        {{ props.verifyAccountErr }}
+      </p>
+    </div>
     <div class="flex justify-center items-center">
       <UButton
         type="submit"

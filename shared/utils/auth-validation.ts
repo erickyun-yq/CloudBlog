@@ -1,8 +1,11 @@
 const usernamePattern = /^[\p{Script=Han}A-Za-z0-9_-]+$/u
 const emailPattern = /^[A-Za-z0-9._+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/
 
+export const isValidEmail = (email: string) => emailPattern.test(email)
+export const isValidVerifyCode = (code: string) => /^\d{6}$/.test(code)
+
 export const isValidLoginAccount = (account: string) =>
-  usernamePattern.test(account) || emailPattern.test(account)
+  usernamePattern.test(account) || isValidEmail(account)
 
 export const hasUppercase = (value: string) => /[A-Z]/.test(value)
 export const hasLowercase = (value: string) => /[a-z]/.test(value)

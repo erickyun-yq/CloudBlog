@@ -7,6 +7,15 @@ import {
   RESET_PASSWORD_MAX_LENGTH
 } from '~~/shared/utils/auth-validation'
 
+const showNewPassword = ref(false)
+const showConfirmPassword = ref(false)
+const newPasswordTouched = ref(false)
+const confirmPasswordTouched = ref(false)
+
+/**
+ * Verification schema for the reset password form using Valibot.
+ * It checks that the new password meets the required criteria and that the confirmation password matches.
+ */
 const schema = v.object({
   newPassword: v.pipe(
     v.string(),
@@ -21,18 +30,6 @@ const schema = v.object({
 })
 type Schema = v.InferOutput<typeof schema>
 
-const showNewPassword = ref(false)
-const showConfirmPassword = ref(false)
-const newPasswordTouched = ref(false)
-const confirmPasswordTouched = ref(false)
-
-const props = withDefaults(defineProps<{
-  resetPasswordError?: string
-  isSubmitting?: boolean
-}>(), {
-  isSubmitting: false
-})
-
 const state = reactive({
   newPassword: '',
   confirmPassword: ''
@@ -42,6 +39,19 @@ const isNewPasswordValid = computed(() => isValidResetPassword(state.newPassword
 const passwordsMismatch = computed(() =>
   state.confirmPassword.length > 0 && state.newPassword !== state.confirmPassword
 )
+
+/**
+ * Change status passed in by parent component.
+ * @param isSubmitting - Whether the form is currently submitting.
+ * @param isResetPasswordError - Whether there is an error with the reset password.
+ */
+const props = withDefaults(defineProps<{
+  resetPasswordError?: string
+  isSubmitting?: boolean
+}>(), {
+  isSubmitting: false
+})
+
 const isSubmitDisabled = computed(() =>
   !state.newPassword
   || !state.confirmPassword
@@ -50,6 +60,12 @@ const isSubmitDisabled = computed(() =>
   || props.isSubmitting
 )
 
+/**
+ * Submit callback to parent class information.
+ * @param reset-password - Emits the new password to the parent component for processing.
+ * @param cancel - Emits a cancel event to the parent component to handle cancellation.
+ * @param clear-reset-password-error - Emits an event to clear any reset password errors in the parent component.
+ */
 const emit = defineEmits<{
   'reset-password': [payload: { newPassword: string }]
   'cancel': []

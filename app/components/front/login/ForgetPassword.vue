@@ -2,6 +2,7 @@
 import type { StepperItem } from '@nuxt/ui'
 import RestPwd from '~/components/common/auth/reset/RestPwd.vue'
 import VerifyAccount from '~/components/common/auth/reset/VerifyAccount.vue'
+import type { RequestCodeResult } from '~~/shared/types/auth'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
 
@@ -61,14 +62,10 @@ const handleVerifyAccount = async (payload: { email: string, verifyCode: string 
   }
 }
 
-const handleRequestCode = (request: {
-  email: string
-  onSuccess: () => void
-  onError: (message: string) => void
-}) => {
+const handleRequestCode = async (email: string): Promise<RequestCodeResult> => {
   // Demo only: replace this block with the password-reset code API request.
-  console.log('[demo] request password reset code', request.email)
-  request.onSuccess()
+  console.log('[demo] request password reset code', email)
+  return { success: true }
 }
 
 const clearVerifyAccountError = () => {
@@ -143,8 +140,8 @@ const onCancel = (payload: { isCancel: boolean }) => {
   <VerifyAccount
     v-if="!progress"
     :verify-account-err="verifyAccountError"
+    :request-code="handleRequestCode"
     @verify-account="handleVerifyAccount"
-    @request-code="handleRequestCode"
     @clear-errors="clearVerifyAccountError"
     @cancel="onCancel"
   />

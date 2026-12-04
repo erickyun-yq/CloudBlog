@@ -25,6 +25,7 @@
     "invalidEmail": "请输入有效的邮箱地址",
     "getCode": "获取验证码",
     "sendingCode": "发送中...",
+    "requestCodeFailed": "验证码发送失败，请稍后重试。",
     "resendCodeCountdown": "{seconds}s 后可重发",
     "code": "请输入验证码",
     "invalidVerifyCode": "验证码必须为 6 位数字",

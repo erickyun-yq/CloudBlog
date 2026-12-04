@@ -25,6 +25,7 @@
     "invalidEmail": "Enter a valid email address.",
     "getCode": "Get code",
     "sendingCode": "Sending...",
+    "requestCodeFailed": "Failed to send verification code. Please try again.",
     "resendCodeCountdown": "Try again in {seconds}s",
     "code": "Enter your verification code.",
     "invalidVerifyCode": "Verification code must be exactly 6 digits.",
