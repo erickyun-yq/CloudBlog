@@ -19,9 +19,6 @@
     "account": "Enter your username/email.",
     "invalidLoginAccount": "Use Chinese/English letters, digits, underscores, or hyphens for usernames; enter a valid email address.",
     "password": "Enter your password.",
-    "passwordNeedsUppercase": "Password must contain at least one uppercase letter.",
-    "passwordNeedsLowercase": "Password must contain at least one lowercase letter.",
-    "passwordNoWhitespace": "Password cannot contain whitespace.",
 
     "verifyCode": "Verification Code",
     "email": "Enter your email.",
@@ -49,6 +46,18 @@
 
     "forgetIdentity": "Verify Identity",
     "forgetReset": "Reset Password",
+    "resetPasswordFailed": "Password reset failed. Check your information and try again.",
     "confirm": "ok",
-    "cancel": "cancel"
+    "cancel": "cancel",
+
+    "newPassword": "Enter a new password.",
+    "confirmNewPassword": "Confirm your new password.",
+    "passwordsDoNotMatch": "The passwords do not match.",
+    "passwordNeedsUppercase": "Password must contain at least one uppercase letter.",
+    "passwordNeedsLowercase": "Password must contain at least one lowercase letter.",
+    "passwordMinLength": "Password must be at least 8 characters long.",
+    "passwordMaxLength": "Password must be no more than 48 characters long.",
+    "passwordNeedsSpecialCharacter": "Password must contain at least one special character: !, {'@'}, $ or &.",
+    "passwordAllowedCharacters": "Only English letters, numbers, and !, {'@'}, $, & are allowed.",
+    "passwordNoWhitespace": "Password cannot contain whitespace."
 }
