@@ -5,6 +5,7 @@ import PasskeyLogin from '~/components/common/auth/method/PasskeyLogin.vue'
 import VerifyLogin from '~/components/common/auth/method/VerifyLogin.vue'
 import AuthActions from '~/components/common/auth/AuthActions.vue'
 import type { PasskeyAssertionPayload } from '~~/shared/types/passkey'
+import type { RequestCodeResult } from '~~/shared/types/auth'
 
 const items = ref<ToggleGroupItem[]>([
   {
@@ -27,9 +28,9 @@ const authProps = defineProps<{
   loginError?: string
   componentType?: string
   passkeyStatus?: string
+  requestCode: (email: string) => Promise<RequestCodeResult>
 }>()
 
-// The parent handles authentication and request-code transport.
 const emit = defineEmits<{
   'login': [payload: {
     account: string
@@ -41,11 +42,6 @@ const emit = defineEmits<{
     componentType: string
   }]
   'clear-errors': []
-  'request-code': [payload: {
-    email: string
-    onSuccess: () => void
-    onError: (message: string) => void
-  }]
   'request-passkey-options': [payload: {
     onSuccess: (options: PublicKeyCredentialRequestOptions) => void
     onError: (message: string) => void
@@ -72,14 +68,6 @@ const onVerifyLogin = (payload: { email: string, verifyCode: string }) => {
     verifyCode: payload.verifyCode,
     loginType: 'verify'
   })
-}
-
-const onRequestCode = (request: {
-  email: string
-  onSuccess: () => void
-  onError: (message: string) => void
-}) => {
-  emit('request-code', request)
 }
 
 const onAccountLogin = (payload: { account: string, password: string }) => {
@@ -137,8 +125,8 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
   <VerifyLogin
     v-else-if="loginType === 'verify'"
     :login-error="authProps.loginError"
+    :request-code="authProps.requestCode"
     @login="onVerifyLogin"
-    @request-code="onRequestCode"
     @clear-errors="clearLoginError"
   />
 

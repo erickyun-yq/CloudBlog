@@ -2,13 +2,13 @@
 import * as v from 'valibot'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import {
-  hasLowercase,
-  hasUppercase,
-  hasWhitespace,
-  isValidLoginAccount,
-  isValidLoginPassword
+  hasLowercase, hasUppercase, hasWhitespace,
+  isValidLoginAccount, isValidLoginPassword
 } from '~~/shared/utils/auth-validation'
 
+/**
+ * Verify login account and password
+ */
 const schema = v.object({
   account: v.pipe(
     v.string(),
@@ -21,13 +21,22 @@ const schema = v.object({
     v.check(value => !hasWhitespace(value), $t('passwordNoWhitespace'))
   )
 })
-
 type Schema = v.InferOutput<typeof schema>
 
+/**
+ * Parents component will handle the login process using account and password.
+ * It provides form validation, error handling, and emits events for login actions.
+ * @param loginError - Optional error message to display for login failures.
+ */
 const props = defineProps<{
   loginError?: string
 }>()
 
+/**
+ * Emits events for the AccountLogin component.
+ * @event 'login' - Emitted when the user submits the login form with account and password.
+ * @event 'clear-errors' - Emitted to clear any existing error messages.
+ */
 const emit = defineEmits<{
   'login': [payload: { account: string, password: string }]
   'clear-errors': []

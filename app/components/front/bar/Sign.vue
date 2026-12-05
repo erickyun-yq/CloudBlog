@@ -5,6 +5,7 @@ import HTooltip from '~/components/common/HTooltip.vue'
 import AuthLogin from '~/components/front/login/AuthLogin.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
+import type { RequestCodeResult } from '~~/shared/types/auth'
 import ForgetPassword from '../login/ForgetPassword.vue'
 
 type LoginPayload = {
@@ -56,12 +57,10 @@ const handleLogin = async (payload: LoginPayload) => {
   }
 }
 
-const handleRequestCode = (request: {
-  email: string
-  onSuccess: () => void
-  onError: (message: string) => void
-}) => {
-  request.onSuccess()
+const handleRequestCode = async (email: string): Promise<RequestCodeResult> => {
+  // Demo only: replace this with the login-code API request.
+  console.log('[demo] request login verification code', email)
+  return { success: true }
 }
 
 const handlePasskeyOptionsRequest = (request: {
@@ -158,10 +157,10 @@ watch(open, (isOpen) => {
         <AuthLogin
           :login-error="loginError"
           :passkey-status="passkeyStatus"
+          :request-code="handleRequestCode"
           @component="handleComponent"
           @login="handleLogin"
           @clear-errors="clearAuthErrors"
-          @request-code="handleRequestCode"
           @request-passkey-options="handlePasskeyOptionsRequest"
           @passkey-assertion="handlePasskeyAssertion"
         />

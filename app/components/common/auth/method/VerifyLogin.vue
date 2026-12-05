@@ -2,6 +2,16 @@
 import * as v from 'valibot'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { isValidEmail, isValidVerifyCode } from '~~/shared/utils/auth-validation'
+import type { RequestCodeResult } from '~~/shared/types/auth'
+
+/**
+ * VerifyLogin component handles the login process using email and verification code.
+ * It provides form validation, error handling, and a countdown timer for requesting a new verification code.
+ */
+const state = reactive({
+  email: '',
+  verifyCode: ''
+})
 
 const schema = v.object({
   email: v.pipe(
@@ -13,37 +23,18 @@ const schema = v.object({
     v.check(value => value.length === 0 || isValidVerifyCode(value.trim()), $t('invalidVerifyCode'))
   )
 })
-
 type Schema = v.InferOutput<typeof schema>
-
-const props = defineProps<{
-  loginError?: string
-}>()
-
-const emit = defineEmits<{
-  'login': [payload: { email: string, verifyCode: string }]
-  'clear-errors': []
-  'request-code': [payload: {
-    email: string
-    onSuccess: () => void
-    onError: (message: string) => void
-  }]
-}>()
-
-const state = reactive({
-  email: '',
-  verifyCode: ''
-})
-
-const codeCountdown = ref(0)
-const isRequestingCode = ref(false)
-const requestCodeError = ref('')
-let codeCountdownTimer: ReturnType<typeof setInterval> | undefined
-
 const isEmailValid = computed(() => isValidEmail(state.email.trim()))
 const isVerifyCodeValid = computed(() => isValidVerifyCode(state.verifyCode.trim()))
 const isLoginDisabled = computed(() => !isEmailValid.value || !isVerifyCodeValid.value)
 
+/**
+ * Countdown timer and state management for requesting a new verification code.
+ * It prevents multiple requests within a short period and provides user feedback.
+ */
+const codeCountdown = ref(0)
+const isRequestingCode = ref(false)
+let codeCountdownTimer: ReturnType<typeof setInterval> | undefined
 const stopCodeCountdown = () => {
   if (codeCountdownTimer) {
     clearInterval(codeCountdownTimer)
@@ -65,6 +56,27 @@ const startCodeCountdown = () => {
   }, 1000)
 }
 
+/**
+ * Props and emit definitions for the VerifyLogin component.
+ * @param loginError - Optional error message to display for login failures.
+ * @param requestCode - Function to request a verification code for the provided email.
+ */
+const props = defineProps<{
+  loginError?: string
+  requestCode: (email: string) => Promise<RequestCodeResult>
+}>()
+
+/**
+ * Emits events for the VerifyLogin component.
+ * @event 'login' - Emitted when the user submits the login form with email and verification code.
+ * @event 'clear-errors' - Emitted to clear any existing error messages.
+ */
+const emit = defineEmits<{
+  'login': [payload: { email: string, verifyCode: string }]
+  'clear-errors': []
+}>()
+
+const requestCodeError = ref('')
 const clearEmailErrors = () => {
   requestCodeError.value = ''
   emit('clear-errors')
@@ -80,7 +92,7 @@ const onSubmit = (event: FormSubmitEvent<Schema>) => {
   emit('login', { email, verifyCode })
 }
 
-const onRequestCode = () => {
+const onRequestCode = async () => {
   if (!isEmailValid.value || isRequestingCode.value || codeCountdown.value > 0) {
     return
   }
@@ -88,20 +100,23 @@ const onRequestCode = () => {
   requestCodeError.value = ''
   const requestedEmail = state.email.trim()
   isRequestingCode.value = true
-  emit('request-code', {
-    email: requestedEmail,
-    onSuccess: () => {
-      isRequestingCode.value = false
-      requestCodeError.value = ''
-      if (state.email.trim() === requestedEmail) {
-        startCodeCountdown()
-      }
-    },
-    onError: (message) => {
-      isRequestingCode.value = false
-      requestCodeError.value = message
+  try {
+    const result = await props.requestCode(requestedEmail)
+    if (!result.success) {
+      requestCodeError.value = result.message
+      return
     }
-  })
+
+    if (state.email.trim() === requestedEmail) {
+      startCodeCountdown()
+    }
+  }
+  catch {
+    requestCodeError.value = $t('requestCodeFailed')
+  }
+  finally {
+    isRequestingCode.value = false
+  }
 }
 
 onBeforeUnmount(stopCodeCountdown)
@@ -184,12 +199,20 @@ onBeforeUnmount(stopCodeCountdown)
       </UInput>
     </UFormField>
 
-    <p
-      v-if="props.loginError"
-      class="text-left text-[.8rem] text-red-500 mx-auto w-[72%] min-w-36 max-sm:w-62"
-    >
-      {{ props.loginError }}
-    </p>
+    <div class="mx-auto w-[72%] min-w-36 max-sm:w-62 space-y-1">
+      <p
+        v-if="requestCodeError"
+        class="text-left text-[.8rem] text-red-500"
+      >
+        {{ requestCodeError }}
+      </p>
+      <p
+        v-if="props.loginError"
+        class="text-left text-[.8rem] text-red-500"
+      >
+        {{ props.loginError }}
+      </p>
+    </div>
 
     <UButton
       type="submit"
