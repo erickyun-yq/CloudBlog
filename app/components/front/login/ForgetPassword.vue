@@ -58,7 +58,6 @@ const handleRequestCode = async (email: string): Promise<RequestCodeResult> => {
 
 const handleVerifyAccount = async (payload: { email: string, verifyCode: string }) => {
   verifyAccountError.value = ''
-  progress.value = true
 
   try {
     const result = await $fetch<ApiResult<unknown>>('/api/verify/account', {
