@@ -1,9 +1,9 @@
 <script setup>
 import FuzzyText from '../components/common/error/FuzzyText.vue'
-import TopBack from '../components/common/TopBack.vue'
-import Language from '../components/common/Language.vue'
-import Theme from '../components/common/Theme.vue'
-import Search from '~/components/common/Search.vue'
+import TopBack from '../components/common/utils/TopBack.vue'
+import Language from '../components/common/utils/Language.vue'
+import Theme from '../components/common/utils/Theme.vue/index.js'
+import Search from '~/components/common/utils/Search.vue'
 import Console from '~/components/front/bar/Console.vue'
 import Station from '~/components/front/bar/Station.vue'
 import StationAll from '~/components/front/bar/StationAll.vue'
