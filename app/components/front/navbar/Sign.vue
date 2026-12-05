@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import AuthLogo from '~/components/front/login/AuthLogo.vue'
+import AuthLogo from '~/components/front/navbar/login/AuthLogo.vue'
 import OAuth from '~/components/common/auth/method/OAuth.vue'
 import HTooltip from '~/components/common/utils/HTooltip.vue'
-import AuthLogin from '~/components/front/login/AuthLogin.vue'
+import AuthLogin from '~/components/front/navbar/login/AuthLogin.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
 import type { RequestCodeResult } from '~~/shared/types/auth'
@@ -177,4 +177,4 @@ watch(open, (isOpen) => {
       </div>
     </template>
   </UModal>
-</template>l
+</template>
