@@ -6,11 +6,10 @@ import type { RequestCodeResult } from '~~/shared/types/auth'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
 
-const progress = ref(false)
-const verifyAccountError = ref('')
-const resetPasswordError = ref('')
-const isSubmittingPassword = ref(false)
-
+/**
+ * Stepper items for the password reset process.
+ * Each item represents a step in the process, with a title and an icon.
+ */
 const items = ref<StepperItem[]>([
   {
     title: $t('forgetIdentity'),
@@ -22,6 +21,10 @@ const items = ref<StepperItem[]>([
   },
 ])
 
+/**
+ * Handles the verification of the account using the provided email and verification code.
+ * @param payload - An object containing the email and verification code.
+ */
 const emit = defineEmits<{
   component: [payload: {
     componentType: string
@@ -37,6 +40,20 @@ const getRequestErrorMessage = (error: unknown, fallback: string) => {
   }
 
   return fallback
+}
+
+/**
+ * handles the request for a verification code and form submission or cancellation events.
+ */
+const progress = ref(false)
+const verifyAccountError = ref('')
+const resetPasswordError = ref('')
+const isSubmittingPassword = ref(false)
+
+const handleRequestCode = async (email: string): Promise<RequestCodeResult> => {
+  // Demo only: replace this block with the password-reset code API request.
+  console.log('[demo] request password reset code', email)
+  return { success: true }
 }
 
 const handleVerifyAccount = async (payload: { email: string, verifyCode: string }) => {
@@ -60,12 +77,6 @@ const handleVerifyAccount = async (payload: { email: string, verifyCode: string 
   catch (error) {
     verifyAccountError.value = getRequestErrorMessage(error, $t('invalidVerifyCode'))
   }
-}
-
-const handleRequestCode = async (email: string): Promise<RequestCodeResult> => {
-  // Demo only: replace this block with the password-reset code API request.
-  console.log('[demo] request password reset code', email)
-  return { success: true }
 }
 
 const clearVerifyAccountError = () => {
@@ -96,6 +107,10 @@ const handleResetPassword = async (payload: { newPassword: string }) => {
   }
 }
 
+/**
+ * Handles the cancellation of the reset password process.
+ * Resets the error state and progress indicator.
+ */
 const onCancelResetPassword = () => {
   resetPasswordError.value = ''
   progress.value = false

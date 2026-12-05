@@ -62,9 +62,9 @@ const isSubmitDisabled = computed(() =>
 
 /**
  * Submit callback to parent class information.
- * @param reset-password - Emits the new password to the parent component for processing.
- * @param cancel - Emits a cancel event to the parent component to handle cancellation.
- * @param clear-reset-password-error - Emits an event to clear any reset password errors in the parent component.
+ * @event reset-password - Emits the new password to the parent component for processing.
+ * @event cancel - Emits a cancel event to the parent component to handle cancellation.
+ * @event clear-reset-password-error - Emits an event to clear any reset password errors in the parent component.
  */
 const emit = defineEmits<{
   'reset-password': [payload: { newPassword: string }]
