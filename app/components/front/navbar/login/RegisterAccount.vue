@@ -15,7 +15,7 @@ import type { ApiResult } from '~~/shared/types/api'
  * @event 'component' - Emitted to switch the auth panel (e.g. back to login after registering).
  */
 const emit = defineEmits<{
-  'component': [payload: {
+  component: [payload: {
     componentType: string
   }]
 }>()

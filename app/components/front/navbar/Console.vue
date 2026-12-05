@@ -11,7 +11,10 @@ defineShortcuts({
 <template>
   <UModal
     v-model:open="open"
-    :ui="{ overlay: 'bg-(--ui-mask)/60 backdrop-blur-xl' }"
+    :ui="{
+      overlay: `bg-(--ui-mask)/60`,
+      content: `ring-0 w-[88dvw] h-[82dvh] max-w-6xl`,
+    }"
   >
     <HTooltip
       v-slot="{ triggerProps }"
@@ -27,7 +30,11 @@ defineShortcuts({
       />
     </HTooltip>
     <template #content>
-      <UEmpty class="h-48 m-4" />
+      <div class="flex flex-col gap-2.5 p-2.5">
+        <span class="text-sm font-medium text-(--ui-text-2) dark:text-(--ui-text-2-dark)">
+          {{ $t('console') }}
+        </span>
+      </div>
     </template>
   </UModal>
 </template>

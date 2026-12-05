@@ -35,7 +35,6 @@ const onComponent = (payload: { componentType: 'forget-type' | 'register-type' }
   emit('component', payload)
 }
 
-
 const loginType = ref('account')
 const loginError = ref('')
 const passkeyStatus = ref('')
