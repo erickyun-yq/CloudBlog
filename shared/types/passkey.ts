@@ -1,3 +1,7 @@
+export type PasskeyRequestOptionsResult
+  = | { success: true, options: PublicKeyCredentialRequestOptions }
+    | { success: false, message: string }
+
 export type PasskeyAssertionPayload = {
   id: string
   rawId: string

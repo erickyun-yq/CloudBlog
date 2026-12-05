@@ -4,7 +4,7 @@ import AccountLogin from '~/components/common/auth/method/AccountLogin.vue'
 import PasskeyLogin from '~/components/common/auth/method/PasskeyLogin.vue'
 import VerifyLogin from '~/components/common/auth/method/VerifyLogin.vue'
 import AuthActions from '~/components/common/auth/AuthActions.vue'
-import type { PasskeyAssertionPayload } from '~~/shared/types/passkey'
+import type { PasskeyAssertionPayload, PasskeyRequestOptionsResult } from '~~/shared/types/passkey'
 import type { RequestCodeResult } from '~~/shared/types/auth'
 
 const items = ref<ToggleGroupItem[]>([
@@ -29,6 +29,7 @@ const authProps = defineProps<{
   componentType?: string
   passkeyStatus?: string
   requestCode: (email: string) => Promise<RequestCodeResult>
+  requestPasskeyOptions: () => Promise<PasskeyRequestOptionsResult>
 }>()
 
 const emit = defineEmits<{
@@ -42,10 +43,6 @@ const emit = defineEmits<{
     componentType: string
   }]
   'clear-errors': []
-  'request-passkey-options': [payload: {
-    onSuccess: (options: PublicKeyCredentialRequestOptions) => void
-    onError: (message: string) => void
-  }]
   'passkey-assertion': [payload: PasskeyAssertionPayload]
 }>()
 
@@ -80,13 +77,6 @@ const onAccountLogin = (payload: { account: string, password: string }) => {
 
 const onComponent = (payload: { componentType: 'forget-type' | 'register-type' }) => {
   emit('component', payload)
-}
-
-const onRequestPasskeyOptions = (request: {
-  onSuccess: (options: PublicKeyCredentialRequestOptions) => void
-  onError: (message: string) => void
-}) => {
-  emit('request-passkey-options', request)
 }
 
 const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
@@ -133,7 +123,7 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
   <PasskeyLogin
     v-if="loginType === 'passkey'"
     :passkey-status="authProps.passkeyStatus"
-    @request-passkey-options="onRequestPasskeyOptions"
+    :request-passkey-options="authProps.requestPasskeyOptions"
     @passkey-assertion="onPasskeyAssertion"
   />
 </template>

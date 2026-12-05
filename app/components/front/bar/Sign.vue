@@ -6,6 +6,7 @@ import AuthLogin from '~/components/front/login/AuthLogin.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
 import type { RequestCodeResult } from '~~/shared/types/auth'
+import type { PasskeyAssertionPayload, PasskeyRequestOptionsResult } from '~~/shared/types/passkey'
 import ForgetPassword from '../login/ForgetPassword.vue'
 
 type LoginPayload = {
@@ -63,33 +64,32 @@ const handleRequestCode = async (email: string): Promise<RequestCodeResult> => {
   return { success: true }
 }
 
-const handlePasskeyOptionsRequest = (request: {
-  onSuccess: (options: PublicKeyCredentialRequestOptions) => void
-  onError: (message: string) => void
-}) => {
+const handlePasskeyOptionsRequest = async (): Promise<PasskeyRequestOptionsResult> => {
   passkeyStatus.value = ''
-  if (!window.isSecureContext) {
-    request.onError($t('passkeyUnavailable'))
-    return
+  if (typeof window === 'undefined' || !window.isSecureContext) {
+    return { success: false, message: $t('passkeyUnavailable') }
   }
 
   // Demo only: production must obtain a fresh challenge from the authentication server.
   try {
     const challenge = new ArrayBuffer(32)
     window.crypto.getRandomValues(new Uint8Array(challenge))
-    request.onSuccess({
-      challenge,
-      rpId: window.location.hostname,
-      timeout: 60_000,
-      userVerification: 'preferred'
-    })
+    return {
+      success: true,
+      options: {
+        challenge,
+        rpId: window.location.hostname,
+        timeout: 60_000,
+        userVerification: 'preferred'
+      }
+    }
   }
   catch {
-    request.onError($t('passkeyFailed'))
+    return { success: false, message: $t('passkeyFailed') }
   }
 }
 
-const handlePasskeyAssertion = (assertion: { response: { signature: string } }) => {
+const handlePasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
   passkeyStatus.value = assertion.response.signature
     ? $t('passkeyAssertionReady')
     : $t('passkeyFailed')
@@ -158,10 +158,10 @@ watch(open, (isOpen) => {
           :login-error="loginError"
           :passkey-status="passkeyStatus"
           :request-code="handleRequestCode"
+          :request-passkey-options="handlePasskeyOptionsRequest"
           @component="handleComponent"
           @login="handleLogin"
           @clear-errors="clearAuthErrors"
-          @request-passkey-options="handlePasskeyOptionsRequest"
           @passkey-assertion="handlePasskeyAssertion"
         />
         <OAuth

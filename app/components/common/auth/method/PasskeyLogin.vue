@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import type { PasskeyAssertionPayload } from '~~/shared/types/passkey'
+import type { PasskeyAssertionPayload, PasskeyRequestOptionsResult } from '~~/shared/types/passkey'
 
 const props = defineProps<{
   passkeyStatus?: string
+  requestPasskeyOptions: () => Promise<PasskeyRequestOptionsResult>
 }>()
 
 const emit = defineEmits<{
-  'request-passkey-options': [payload: {
-    onSuccess: (options: PublicKeyCredentialRequestOptions) => void
-    onError: (message: string) => void
-  }]
   'passkey-assertion': [payload: PasskeyAssertionPayload]
 }>()
 
@@ -30,38 +27,30 @@ const toBase64Url = (buffer: ArrayBuffer) => {
 }
 
 const completePasskeyLogin = async (options: PublicKeyCredentialRequestOptions) => {
-  try {
-    const credential = await navigator.credentials.get({ publicKey: options })
-    if (!(credential instanceof PublicKeyCredential)) {
-      throw new Error('No public-key credential was returned.')
-    }
+  const credential = await navigator.credentials.get({ publicKey: options })
+  if (!(credential instanceof PublicKeyCredential)) {
+    throw new Error('No public-key credential was returned.')
+  }
 
-    if (!(credential.response instanceof AuthenticatorAssertionResponse)) {
-      throw new Error('No authenticator assertion was returned.')
-    }
+  if (!(credential.response instanceof AuthenticatorAssertionResponse)) {
+    throw new Error('No authenticator assertion was returned.')
+  }
 
-    const { response } = credential
-    emit('passkey-assertion', {
-      id: credential.id,
-      rawId: toBase64Url(credential.rawId),
-      type: 'public-key',
-      response: {
-        authenticatorData: toBase64Url(response.authenticatorData),
-        clientDataJSON: toBase64Url(response.clientDataJSON),
-        signature: toBase64Url(response.signature),
-        userHandle: response.userHandle ? toBase64Url(response.userHandle) : null
-      }
-    })
-  }
-  catch {
-    passkeyError.value = $t('passkeyFailed')
-  }
-  finally {
-    isPasskeyAuthenticating.value = false
-  }
+  const { response } = credential
+  emit('passkey-assertion', {
+    id: credential.id,
+    rawId: toBase64Url(credential.rawId),
+    type: 'public-key',
+    response: {
+      authenticatorData: toBase64Url(response.authenticatorData),
+      clientDataJSON: toBase64Url(response.clientDataJSON),
+      signature: toBase64Url(response.signature),
+      userHandle: response.userHandle ? toBase64Url(response.userHandle) : null
+    }
+  })
 }
 
-const onPasskeyLogin = () => {
+const onPasskeyLogin = async () => {
   if (isPasskeyAuthenticating.value) {
     return
   }
@@ -79,15 +68,21 @@ const onPasskeyLogin = () => {
   }
 
   isPasskeyAuthenticating.value = true
-  emit('request-passkey-options', {
-    onSuccess: (options) => {
-      void completePasskeyLogin(options)
-    },
-    onError: (message) => {
-      isPasskeyAuthenticating.value = false
-      passkeyError.value = message
+  try {
+    const result = await props.requestPasskeyOptions()
+    if (!result.success) {
+      passkeyError.value = result.message
+      return
     }
-  })
+
+    await completePasskeyLogin(result.options)
+  }
+  catch {
+    passkeyError.value = $t('passkeyFailed')
+  }
+  finally {
+    isPasskeyAuthenticating.value = false
+  }
 }
 </script>
 
