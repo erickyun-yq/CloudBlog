@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import HTooltip from '~/components/common/HTooltip.vue'
+import HTooltip from '~/components/common/utils/HTooltip.vue'
 
 const open = ref(false)
 
