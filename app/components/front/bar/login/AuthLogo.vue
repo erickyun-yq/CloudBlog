@@ -8,7 +8,7 @@ const logoProps = defineProps<{
   <div class="flex justify-center items-center">
     <Icon
       name="my-icon:logo-auth"
-      class="h-22 w-22"
+      class="h-24 w-22"
       aria-hidden="true"
     />
     <div
