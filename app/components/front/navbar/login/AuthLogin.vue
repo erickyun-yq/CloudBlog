@@ -4,8 +4,17 @@ import AccountLogin from '~/components/common/auth/method/AccountLogin.vue'
 import PasskeyLogin from '~/components/common/auth/method/PasskeyLogin.vue'
 import VerifyLogin from '~/components/common/auth/method/VerifyLogin.vue'
 import AuthActions from '~/components/common/auth/AuthActions.vue'
+import { API_SUCCESS_CODE } from '~~/shared/types/api'
+import type { ApiResult } from '~~/shared/types/api'
 import type { PasskeyAssertionPayload, PasskeyRequestOptionsResult } from '~~/shared/types/passkey'
 import type { RequestCodeResult } from '~~/shared/types/auth'
+
+type LoginPayload = {
+  account: string
+  password: string
+  verifyCode: string
+  loginType: string
+}
 
 const items = ref<ToggleGroupItem[]>([
   {
@@ -22,65 +31,114 @@ const items = ref<ToggleGroupItem[]>([
   }
 ])
 
-const loginType = ref('account')
-
-const authProps = defineProps<{
-  loginError?: string
-  componentType?: string
-  passkeyStatus?: string
-  requestCode: (email: string) => Promise<RequestCodeResult>
-  requestPasskeyOptions: () => Promise<PasskeyRequestOptionsResult>
-}>()
-
-const emit = defineEmits<{
-  'login': [payload: {
-    account: string
-    password: string
-    verifyCode: string
-    loginType: string
-  }]
-  'component': [payload: {
-    componentType: string
-  }]
-  'clear-errors': []
-  'passkey-assertion': [payload: PasskeyAssertionPayload]
-}>()
-
-// Clear credentials, validation/server errors, and any active cooldown on mode changes.
-const onLoginType = (value: string | undefined) => {
-  if (value !== undefined && value !== loginType.value) {
-    loginType.value = value
-    emit('clear-errors')
-  }
-}
-
-const clearLoginError = () => {
-  emit('clear-errors')
-}
-
-const onVerifyLogin = (payload: { email: string, verifyCode: string }) => {
-  emit('login', {
-    account: payload.email,
-    password: '',
-    verifyCode: payload.verifyCode,
-    loginType: 'verify'
-  })
-}
-
-const onAccountLogin = (payload: { account: string, password: string }) => {
-  emit('login', {
-    ...payload,
-    verifyCode: '',
-    loginType: 'account'
-  })
-}
-
 const onComponent = (payload: { componentType: 'forget-type' | 'register-type' }) => {
   emit('component', payload)
 }
 
+
+const loginType = ref('account')
+const loginError = ref('')
+const passkeyStatus = ref('')
+
+const emit = defineEmits<{
+  'component': [payload: {
+    componentType: string
+  }]
+  'login-success': []
+}>()
+
+const getLoginErrorMessage = (error: unknown) => {
+  if (typeof error === 'object' && error !== null && 'data' in error) {
+    const data = error.data
+    if (typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string') {
+      return data.message
+    }
+  }
+
+  return $t('loginFailed')
+}
+
+const handleLogin = async (payload: LoginPayload) => {
+  loginError.value = ''
+
+  try {
+    const result = await $fetch<ApiResult<{ username: string }>>('/api/auth/login', {
+      method: 'POST',
+      body: payload
+    })
+
+    if (result.code !== API_SUCCESS_CODE) {
+      loginError.value = result.message || $t('loginFailed')
+      return
+    }
+
+    emit('login-success')
+  }
+  catch (error) {
+    loginError.value = getLoginErrorMessage(error)
+  }
+}
+
+const requestCode = async (email: string): Promise<RequestCodeResult> => {
+  // Demo only: replace this with the login-code API request.
+  console.log('[demo] request login verification code', email)
+  return { success: true }
+}
+
+const requestPasskeyOptions = async (): Promise<PasskeyRequestOptionsResult> => {
+  passkeyStatus.value = ''
+  if (typeof window === 'undefined' || !window.isSecureContext) {
+    return { success: false, message: $t('passkeyUnavailable') }
+  }
+
+  // Demo only: production must obtain a fresh challenge from the authentication server.
+  try {
+    const challenge = new ArrayBuffer(32)
+    window.crypto.getRandomValues(new Uint8Array(challenge))
+    return {
+      success: true,
+      options: {
+        challenge,
+        rpId: window.location.hostname,
+        timeout: 60_000,
+        userVerification: 'preferred'
+      }
+    }
+  }
+  catch {
+    return { success: false, message: $t('passkeyFailed') }
+  }
+}
+
+const clearErrors = () => {
+  loginError.value = ''
+  passkeyStatus.value = ''
+}
+
+const onLoginType = (value: string | undefined) => {
+  if (value !== undefined && value !== loginType.value) {
+    loginType.value = value
+    clearErrors()
+  }
+}
+
+const onVerifyLogin = (payload: { email: string, verifyCode: string }) => handleLogin({
+  account: payload.email,
+  password: '',
+  verifyCode: payload.verifyCode,
+  loginType: 'verify'
+})
+
+const onAccountLogin = (payload: { account: string, password: string }) => handleLogin({
+  ...payload,
+  verifyCode: '',
+  loginType: 'account'
+})
+
 const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
-  emit('passkey-assertion', assertion)
+  passkeyStatus.value = assertion.response.signature
+    ? $t('passkeyAssertionReady')
+    : $t('passkeyFailed')
 }
 </script>
 
@@ -102,9 +160,9 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
 
   <AccountLogin
     v-if="loginType === 'account'"
-    :login-error="authProps.loginError"
+    :login-error="loginError"
     @login="onAccountLogin"
-    @clear-errors="clearLoginError"
+    @clear-errors="clearErrors"
   />
 
   <AuthActions
@@ -114,16 +172,16 @@ const onPasskeyAssertion = (assertion: PasskeyAssertionPayload) => {
 
   <VerifyLogin
     v-else-if="loginType === 'verify'"
-    :login-error="authProps.loginError"
-    :request-code="authProps.requestCode"
+    :login-error="loginError"
+    :request-code="requestCode"
     @login="onVerifyLogin"
-    @clear-errors="clearLoginError"
+    @clear-errors="clearErrors"
   />
 
   <PasskeyLogin
     v-if="loginType === 'passkey'"
-    :passkey-status="authProps.passkeyStatus"
-    :request-passkey-options="authProps.requestPasskeyOptions"
+    :passkey-status="passkeyStatus"
+    :request-passkey-options="requestPasskeyOptions"
     @passkey-assertion="onPasskeyAssertion"
   />
 </template>

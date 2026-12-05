@@ -3,9 +3,10 @@ const emailPattern = /^[A-Za-z0-9._+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?
 
 export const isValidEmail = (email: string) => emailPattern.test(email)
 export const isValidVerifyCode = (code: string) => /^\d{6}$/.test(code)
+export const isValidUsername = (username: string) => usernamePattern.test(username)
 
 export const isValidLoginAccount = (account: string) =>
-  usernamePattern.test(account) || isValidEmail(account)
+  isValidUsername(account) || isValidEmail(account)
 
 export const hasUppercase = (value: string) => /[A-Z]/.test(value)
 export const hasLowercase = (value: string) => /[a-z]/.test(value)

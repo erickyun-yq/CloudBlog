@@ -17,6 +17,7 @@
 
     "accountLogin": "账号登录",
     "account": "请输入用户名/邮箱",
+    "username": "请输入用户名",
     "invalidLoginAccount": "账号仅允许中文、英文字母、数字、下划线或连字符；邮箱请使用有效格式。",
     "password": "请输入密码",
 
@@ -42,7 +43,8 @@
     "forgetPassword": "忘记密码",
     "noAccount": "没有账号?",
     "signUp": "立即注册",
-
+    "register": "注册",
+    "registerFailed": "注册失败，请检查信息后重试。",
     "oauthLogin": "第三方账号登录",
 
     "forgetIdentity": "验证身份",
@@ -53,6 +55,7 @@
 
     "newPassword": "请输入新密码",
     "confirmNewPassword": "请再次输入新密码",
+    "confirmPassword": "请再次输入密码",
     "passwordsDoNotMatch": "两次输入的密码不一致。",
     "passwordNeedsUppercase": "密码必须包含至少一个大写字母。",
     "passwordNeedsLowercase": "密码必须包含至少一个小写字母。",

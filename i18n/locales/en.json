@@ -17,6 +17,7 @@
 
     "accountLogin": "Password",
     "account": "Enter your username/email.",
+    "username": "Enter your username.",
     "invalidLoginAccount": "Use Chinese/English letters, digits, underscores, or hyphens for usernames; enter a valid email address.",
     "password": "Enter your password.",
 
@@ -27,7 +28,7 @@
     "sendingCode": "Sending...",
     "requestCodeFailed": "Failed to send verification code. Please try again.",
     "resendCodeCountdown": "Try again in {seconds}s",
-    "code": "Enter your verification code.",
+    "code": "Enter verify code.",
     "invalidVerifyCode": "Verification code must be exactly 6 digits.",
 
     "passKey": "PassKey",
@@ -42,6 +43,8 @@
     "forgetPassword": "Forget Password",
     "noAccount": "No Account?",
     "signUp": "Sign Up",
+    "register": "Register",
+    "registerFailed": "Registration failed. Check your information and try again.",
 
     "oauthLogin": "Third-Party Sign In",
 
@@ -53,6 +56,7 @@
 
     "newPassword": "Enter a new password.",
     "confirmNewPassword": "Confirm your new password.",
+    "confirmPassword": "Confirm your password.",
     "passwordsDoNotMatch": "The passwords do not match.",
     "passwordNeedsUppercase": "Password must contain at least one uppercase letter.",
     "passwordNeedsLowercase": "Password must contain at least one lowercase letter.",
