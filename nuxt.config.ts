@@ -1,4 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const env = (globalThis as typeof globalThis & {
+  process: { env: Record<string, string | undefined> }
+}).process.env
+
 export default defineNuxtConfig({
 
   modules: [
@@ -15,7 +19,12 @@ export default defineNuxtConfig({
 
   content: {
     // https://content.nuxtjs.org/configuration
+    database: {
+      type: 'postgresql',
+      url: env.CONTENT_DATABASE_URL!,
+    }
   },
+
   ui: {
     colorMode: false
   },
@@ -31,13 +40,28 @@ export default defineNuxtConfig({
   routeRules: {
     // 路由规则配置，详情见https://nuxtjs.org.cn/docs/4.x/guide/concepts/rendering#route-rules
     '/': { prerender: true },
-    '/products': { swr: true },
+    '/products': { isr: true },
     '/blog': { isr: true },
     '/admin/**': { ssr: false },
-    '/api/**': { cors: true },
     '/old-page': { redirect: '/new-page' }
   },
   compatibilityDate: '2026-05-28',
+
+  nitro: {
+    experimental: { database: true },
+    database: {
+      default: {
+        connector: 'postgresql',
+        options: { url: env.DATABASE_URL },
+      },
+    },
+    devDatabase: {
+      default: {
+        connector: 'pglite',
+        options: { dataDir: '.data/pglite' },
+      },
+    },
+  },
 
   vite: {
     optimizeDeps: {

@@ -32,7 +32,7 @@ import Sign from '@/components/front/navbar/Sign.vue'
             我的
           </button>
           <button class="text-base px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:bg-(--ui-nav-cpt-bg)">
-            影集  
+            影集
           </button>
         </nav>
       </div>
