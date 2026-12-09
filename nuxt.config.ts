@@ -79,16 +79,12 @@ export default defineNuxtConfig({
     },
     devStorage: {
       redis: {
-        driver: 'redis',
-        url: env.REDIS_URL,
-        db: 3,
-        base: 'gek',
+        driver: 'fs',
+        base: './.data/storage/redis',
       },
       cache: {
-        driver: 'redis',
-        url: env.REDIS_URL,
-        db: 4,
-        base: 'gek:cache',
+        driver: 'fs',
+        base: './.data/storage/cache',
         ttl: 300,
       },
     },

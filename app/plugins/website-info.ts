@@ -2,7 +2,7 @@ import { useWebsiteStore } from '~/stores/WebSiteStore'
 
 export default defineNuxtPlugin(async () => {
   const websiteStore = useWebsiteStore()
-  const { locale } = useI18n()
+  const { $i18n } = useNuxtApp()
 
-  await websiteStore.fetchWebsiteInfo(locale.value)
+  await websiteStore.fetchWebsiteInfo($i18n.locale.value)
 })
