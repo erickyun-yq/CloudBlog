@@ -32,6 +32,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiSecret: '',
     backendUrl: 'http://localhost:8082',
+    redisUrl: env.REDIS_URL ?? '',
     public: {
       backendUrl: 'http://localhost:8082'
     }
@@ -59,6 +60,36 @@ export default defineNuxtConfig({
       default: {
         connector: 'pglite',
         options: { dataDir: '.data/pglite' },
+      },
+    },
+    storage: {
+      redis: {
+        driver: 'redis',
+        url: env.REDIS_URL,
+        db: 3,
+        base: 'gek',
+      },
+      cache: {
+        driver: 'redis',
+        url: env.REDIS_URL,
+        db: 4,
+        base: 'gek:cache',
+        ttl: 300,
+      },
+    },
+    devStorage: {
+      redis: {
+        driver: 'redis',
+        url: env.REDIS_URL,
+        db: 3,
+        base: 'gek',
+      },
+      cache: {
+        driver: 'redis',
+        url: env.REDIS_URL,
+        db: 4,
+        base: 'gek:cache',
+        ttl: 300,
       },
     },
   },
