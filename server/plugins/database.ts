@@ -31,9 +31,6 @@ export default defineNitroPlugin(async () => {
     )
   `
 
-
-  
-
   await db.sql`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,

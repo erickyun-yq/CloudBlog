@@ -1,9 +1,9 @@
 export function redisStorage() {
-    return useStorage('redis')
+  return useStorage('redis')
 }
 
 export function redisCache() {
-    return useStorage('cache')
+  return useStorage('cache')
 }
 
 export async function cacheGet<T>(key: string): Promise<T | null> {

@@ -7,6 +7,9 @@ import Console from '@/components/front/navbar/Console.vue'
 import Station from '@/components/front/navbar/Station.vue'
 import StationAll from '@/components/front/navbar/StationAll.vue'
 import Sign from '@/components/front/navbar/Sign.vue'
+import { useWebsiteStore } from '#imports'
+
+const websiteInfo = useWebsiteStore().websiteInfo
 </script>
 
 <template>
@@ -17,7 +20,7 @@ import Sign from '@/components/front/navbar/Sign.vue'
           <Station class="h-5.5 w-5.5 shrink-0 md:flex hidden" />
           <StationAll class="h-5.5 w-5.5 shrink-0 md:hidden flex" />
           <div class="text-xl px-1 whitespace-nowrap">
-            创客工坊小记
+            {{ websiteInfo.title }}
           </div>
           <nav class="max-sm:hidden flex items-center gap-1">
             <button class="text-base px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:bg-(--ui-nav-cpt-bg)">
