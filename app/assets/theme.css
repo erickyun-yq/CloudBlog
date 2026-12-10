@@ -306,6 +306,12 @@
 
 
     --ui-top-back: var(--color-neutral-900);
+
+    --footer-bgc: var(--color-neutral-200);
+    --footer-br-bgc: var(--color-stone-200);
+    --footer-text-hover: var(--color-neutral-900);
+    --footer-btn-hover: rgba(134, 202, 199, 0.5);
+    --beian-bgc: var(--color-mauve-800);
 }
 
 .dark {
@@ -335,4 +341,10 @@
     --ui-nav-fyi-bg: var(--color-neutral-600);
    
     --ui-top-back: var(--color-neutral-800);
+
+    --footer-bgc: var(--color-neutral-800);
+    --footer-br-bgc: var(--color-stone-800);
+    --footer-text-hover: #fff;
+    --footer-btn-hover: rgba(186, 26, 26, 0.6);
+    --beian-bgc: var(--color-mauve-300);
 }
