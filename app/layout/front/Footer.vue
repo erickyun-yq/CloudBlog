@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { storeToRefs } from 'pinia'
 import { useWebsiteStore } from '#imports'
 
 const { t } = useI18n()
@@ -41,7 +42,7 @@ const items = computed<NavigationMenuItem[]>(() => [
   }
 ])
 
-const websiteInfo = useWebsiteStore().websiteInfo
+const { websiteInfo } = storeToRefs(useWebsiteStore())
 console.log(websiteInfo)
 </script>
 
@@ -49,7 +50,7 @@ console.log(websiteInfo)
   <UFooter
     class="
       bg-neutral-200/20 dark:bg-neutral-800/20 border-t-[.2px]
-    border-stone-200 dark:border-stone-600 min-h-28 lg:h-28
+    border-stone-200 dark:border-stone-800 min-h-28 lg:h-28
     "
 
     :ui="{

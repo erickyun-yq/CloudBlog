@@ -1,4 +1,5 @@
 <script setup>
+import { storeToRefs } from 'pinia'
 import TopBack from '@/components/common/utils/TopBack.vue'
 import Language from '@/components/common/utils/Language.vue'
 import Theme from '@/components/common/utils/Theme.vue'
@@ -9,7 +10,7 @@ import StationAll from '@/components/front/navbar/StationAll.vue'
 import Sign from '@/components/front/navbar/Sign.vue'
 import { useWebsiteStore } from '#imports'
 
-const websiteInfo = useWebsiteStore().websiteInfo
+const { websiteInfo } = storeToRefs(useWebsiteStore())
 </script>
 
 <template>
