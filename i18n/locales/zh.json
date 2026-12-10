@@ -11,6 +11,22 @@
     "station": "站点导航",
     "signIn": "登录",
 
+    "footerFriends": "友链",
+    "footerMessage": "留言",
+    "footerDonate": "打赏",
+    "footerSubscribe": "订阅",
+    "footerTheme": "主题",
+    "footerPrivacyPolicy": "隐私协议",
+    "footerChangelog": "更新日志",
+    
+    "friendsPageIntro": "友链列表将在这里展示，内容正在整理中。",
+    "messagePageIntro": "留言板页面已创建，留言功能正在准备中。",
+    "donatePageIntro": "感谢你的支持，打赏方式将在这里公布。",
+    "privacyPageIntro": "隐私协议内容正在整理中，发布前请确认网站实际收集和处理的数据。",
+    "rssPageIntro": "RSS 订阅源正在准备中，完成后会在这里提供订阅地址。",
+    "themePageIntro": "可使用顶部导航中的主题按钮切换浅色或深色模式。",
+    "changelogPageIntro": "版本更新记录将在这里持续发布。",
+
     "authLogo": "欢迎登录小栈",
     "forgetLogo": "请重新重置你的密码",
     "signUpLogo": "欢迎注册小栈",

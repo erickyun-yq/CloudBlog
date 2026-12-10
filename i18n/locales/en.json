@@ -10,6 +10,22 @@
     "console": "Console",
     "station": "Station Navigation",
     "signIn": "Sign In",
+    
+    "footerFriends": "Friends",
+    "footerMessage": "Message",
+    "footerDonate": "Donate",
+    "footerSubscribe": "Subscribe",
+    "footerTheme": "Theme",
+    "footerPrivacyPolicy": "Privacy Policy",
+    "footerChangelog": "Changelog",
+    
+    "friendsPageIntro": "The friend links will be listed here once they are ready.",
+    "messagePageIntro": "This guestbook page is ready; the messaging feature is still in progress.",
+    "donatePageIntro": "Thank you for your support. Donation details will be shared here.",
+    "privacyPageIntro": "The privacy policy is being prepared. It should reflect the data this site actually collects and processes.",
+    "rssPageIntro": "The RSS feed is being prepared. Its subscription address will be available here when ready.",
+    "themePageIntro": "Use the theme button in the top navigation to switch between light and dark modes.",
+    "changelogPageIntro": "Release notes will be published here.",
 
     "authLogo": "Welcome to SmallStack",
     "forgetLogo": "Reset your password.",
