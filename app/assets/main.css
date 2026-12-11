@@ -6,20 +6,57 @@
 
 @font-face {
     font-family: 'Alimama Mixed';
-    src: url('/fonts/AlimamaDongFangDaKai-Regular.ttf') format('truetype');
+    src:
+        url('/fonts/AlimamaDongFangDaKai-Regular.woff2') format('woff2'),
+        url('/fonts/AlimamaDongFangDaKai-Regular.woff') format('woff'),
+        url('/fonts/AlimamaDongFangDaKai-Regular.ttf') format('truetype');
+    font-display: swap;
     font-style: normal;
-    unicode-range: U+2E80-2EFF, U+3000-303F, U+31C0-31EF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
+    unicode-range: U+0030-0039, U+FF10-FF19, U+2E80-2EFF, U+3000-303F, U+31C0-31EF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-2A6DF;
 }
 
 @font-face {
     font-family: 'Alimama Mixed';
-    src: url('/fonts/AlimamaAgileVF-Thin.ttf') format('truetype');
+    src: 
+        url('/fonts/AlimamaAgileVF-Thin.woff2') format('woff2'),
+        url('/fonts/AlimamaAgileVF-Thin.woff') format('woff'),
+        url('/fonts/AlimamaAgileVF-Thin.ttf') format('truetype');
+    font-display: swap;
     font-style: normal;
-    unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F;
+    unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+2190-23FF, U+2500-257F, U+FF01-FF0F, U+FF1A-FF20, U+FF21-FF5E, U+FF5F-FF65;
 }
+
 
 body {
     font-family: 'Alimama Mixed', sans-serif, serif, monospace, cursive;
+    overflow-x: hidden;
 }
 
 
+html,
+body,
+#__nuxt {
+    height: 100%;
+}
+
+.blog-container {
+    height: 100dvh;
+    overflow-y: auto;
+    scrollbar-color: var(--ui-border-accented) transparent;
+    scrollbar-width: thin;
+}
+
+.blog-container::-webkit-scrollbar {
+    width: 0.5rem;
+}
+
+.blog-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.blog-container::-webkit-scrollbar-thumb {
+    background-color: var(--ui-border-accented);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+}
