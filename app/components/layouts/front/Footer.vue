@@ -66,7 +66,8 @@ const { websiteInfo } = storeToRefs(useWebsiteStore())
           ©{{ websiteInfo.establishedTime }} - {{ new Date().getFullYear() }} By
         </p>
         <NuxtLink
-          to="/"
+          :href="websiteInfo.websiteUrl"
+          target="_blank"
           class="min-w-0 truncate hover:text-(--footer-text-hover) px-2 rounded-full hover:bg-(--footer-btn-hover)/20"
         >{{ websiteInfo.title }}</NuxtLink>
       </div>
