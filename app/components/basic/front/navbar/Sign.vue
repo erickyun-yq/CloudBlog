@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import AuthLogo from '~/components/front/navbar/login/AuthLogo.vue'
+import AuthLogo from '~/components/basic/front/navbar/login/AuthLogo.vue'
 import OAuth from '~/components/common/auth/method/OAuth.vue'
 import HTooltip from '~/components/common/utils/HTooltip.vue'
-import AuthLogin from '~/components/front/navbar/login/AuthLogin.vue'
+import AuthLogin from '~/components/basic/front/navbar/login/AuthLogin.vue'
 import ForgetPassword from './login/ForgetPassword.vue'
 import RegisterAccount from './login/RegisterAccount.vue'
 
