@@ -38,14 +38,30 @@ export default defineNitroPlugin(async () => {
        avatar VARCHAR(28) NOT NULL,
        motto VARCHAR(64) NOT NULL,
        small_motto VARCHAR(24) NOT NULL,
-       icons VARCHAR(255) NOT NULL DEFAULT '[]',
+       icons TEXT NOT NULL DEFAULT '[]',
        encouragement VARCHAR(255) NOT NULL,
        description VARCHAR(255) NOT NULL
     )
   `
+
   await db.sql`
-    ALTER TABLE card_blogger_i18n
-    ADD COLUMN IF NOT EXISTS icons TEXT NOT NULL DEFAULT '[]'
+    CREATE TABLE IF NOT EXISTS article_categories (
+       id SERIAL PRIMARY KEY,
+       name VARCHAR(64) NOT NULL UNIQUE,
+       en_name VARCHAR(64) NOT NULL UNIQUE,
+       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
+
+  await db.sql`
+    CREATE TABLE IF NOT EXISTS article_tags (
+       id SERIAL PRIMARY KEY,
+       name VARCHAR(64) NOT NULL UNIQUE,
+       en_name VARCHAR(64) NOT NULL UNIQUE,
+       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )  
   `
 
   await db.sql`

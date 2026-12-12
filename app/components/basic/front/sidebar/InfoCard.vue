@@ -2,15 +2,73 @@
 import Card from '~/components/share/utils/Card.vue'
 import { storeToRefs } from 'pinia'
 import { useBlogInfoStore } from '#imports'
+import type { AutoAnimationPlugin } from '@formkit/auto-animate'
 
 const { bloggerInfo } = storeToRefs(useBlogInfoStore())
-</script>
+const isShow = ref(true)
+const funEvent = ref()
 
-<script setup lang="ts">
+const clickSwitchFun = () => {
+  const encouragement = bloggerInfo.value.encouragement
+  if (encouragement.length === 0) {
+    funEvent.value = ''
+    return
+  }
+
+  const currentIndex = encouragement.indexOf(funEvent.value)
+  funEvent.value = encouragement[(currentIndex + 1) % encouragement.length]
+}
+
+const avatarAnimation: AutoAnimationPlugin = (element, action) => {
+  const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 0
+    : 280
+  const keyframes = action === 'add'
+    ? [
+        {
+          opacity: 0,
+          transform: 'translate(1.25rem, 1.25rem) scale(0.6)',
+          transformOrigin: 'right bottom',
+        },
+        {
+          opacity: 1,
+          transform: 'translate(0, 0) scale(1)',
+          transformOrigin: 'right bottom',
+        },
+      ]
+    : action === 'remove'
+      ? [
+          {
+            opacity: 1,
+            transform: 'translate(0, 0) scale(1)',
+            transformOrigin: 'right bottom',
+          },
+          {
+            opacity: 0,
+            transform: 'translate(1.25rem, 1.25rem) scale(0.7)',
+            transformOrigin: 'right bottom',
+          },
+        ]
+      : [{ opacity: 1 }, { opacity: 1 }]
+
+  return new KeyframeEffect(element, keyframes, {
+    duration,
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    fill: 'both',
+  })
+}
+
+onMounted(() => {
+  clickSwitchFun()
+})
 </script>
 
 <template>
-  <div class="w-full h-88">
+  <div
+    class="w-full h-88 select-none"
+    @mouseenter="isShow = false"
+    @mouseleave="isShow = true"
+  >
     <Card
       class="w-full h-full flex flex-col justify-center py-2! px-7!"
       theme="dark"
@@ -26,18 +84,37 @@ const { bloggerInfo } = storeToRefs(useBlogInfoStore())
       :ambient="false"
       :flare="true"
     >
-      <div class="w-full h-1/6 flex items-center justify-center">
-        <div class="text-lg font-medium">
-          {{ bloggerInfo.motto }}
+      <div class="w-full h-1/5 flex items-center justify-center">
+        <div
+          class="
+        text-sm font-medium cursor-pointer rounded-full hover:bg-mist-50/80
+        hover:scale-110 px-4 py-1 bg-amber-200/20"
+          @click="clickSwitchFun"
+        >
+          {{ funEvent }}
         </div>
       </div>
-      <div class="w-full h-2/3 flex items-center justify-center">
+      <div
+        v-auto-animate="avatarAnimation"
+        class="w-full h-2/3 flex"
+        :class="isShow ? 'items-center justify-center' : 'flex-col items-start justify-start'"
+      >
         <UAvatar
+          v-if="isShow"
           :src="bloggerInfo.avatar"
           alt="blogger"
           class="w-34 h-34 rounded-full"
           loading="lazy"
         />
+        <template v-else>
+          <div
+            v-for="(value, index) in bloggerInfo.description"
+            :key="`${index}-${value}`"
+            class="text-[1rem]"
+          >
+            {{ value }}
+          </div>
+        </template>
       </div>
 
       <div class="w-full h-1/3 flex items-center justify-start">
@@ -54,7 +131,9 @@ const { bloggerInfo } = storeToRefs(useBlogInfoStore())
         <div class="flex flex-row items-center justify-end w-1/2">
           <NuxtLink
             v-for="value in bloggerInfo.icons"
-            class="cursor-pointer w-9 h-9 rounded-full flex items-center justify-center ml-2 bg-amber-200"
+            class="
+              cursor-pointer w-9 h-9 rounded-full flex items-center justify-center
+              ml-2 bg-amber-200/20 hover:bg-mist-50/80 hover:scale-110"
             :href="value.link"
             target="_blank"
           >

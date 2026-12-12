@@ -14,6 +14,6 @@ export const DEFAULT_BLOGGER_INFO: BloggerInfo = {
   motto: 'Share technology life',
   smallMotto: 'Share technology life',
   icons: [{ icon: 'meteor-icons:tiktok', link: 'https://www.douyin.com/' }, { icon: 'charm:github', link: 'https://github.com/' }],
-  encouragement: ['Hello World', 'Hello World', 'Hello World'],
-  description: ['Hello World', 'Hello World', 'Hello World'],
+  encouragement: ['Hello World', 'welcome to website', 'you are too bad!'],
+  description: ['welcome to website!', 'This website is about design technology and sharing', 'How are you?'],
 }
