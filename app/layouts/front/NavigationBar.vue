@@ -1,9 +1,9 @@
 <script setup>
 import { storeToRefs } from 'pinia'
-import TopBack from '@/components/common/utils/TopBack.vue'
-import Language from '@/components/common/utils/Language.vue'
-import Theme from '@/components/common/utils/Theme.vue'
-import Search from '@/components/common/utils/Search.vue'
+import TopBack from '~/components/share/utils/TopBack.vue'
+import Language from '~/components/share/utils/Language.vue'
+import Theme from '~/components/share/utils/Theme.vue'
+import Search from '~/components/share/utils/Search.vue'
 import Console from '~/components/basic/front/navbar/Console.vue'
 import Station from '~/components/basic/front/navbar/Station.vue'
 import StationAll from '~/components/basic/front/navbar/StationAll.vue'

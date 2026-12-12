@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { ToggleGroupItem } from '@nuxt/ui/components/ToggleGroup.vue'
-import AccountLogin from '~/components/common/auth/method/AccountLogin.vue'
-import PasskeyLogin from '~/components/common/auth/method/PasskeyLogin.vue'
-import VerifyLogin from '~/components/common/auth/method/VerifyLogin.vue'
-import AuthActions from '~/components/common/auth/AuthActions.vue'
+import AccountLogin from '~/components/share/auth/method/AccountLogin.vue'
+import PasskeyLogin from '~/components/share/auth/method/PasskeyLogin.vue'
+import VerifyLogin from '~/components/share/auth/method/VerifyLogin.vue'
+import AuthActions from '~/components/share/auth/AuthActions.vue'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'
 import type { PasskeyAssertionPayload, PasskeyRequestOptionsResult } from '~~/shared/types/passkey'

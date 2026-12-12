@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StepperItem } from '@nuxt/ui'
-import RestPwd from '~/components/common/auth/reset/RestPwd.vue'
-import VerifyAccount from '~/components/common/auth/reset/VerifyAccount.vue'
+import RestPwd from '~/components/share/auth/reset/RestPwd.vue'
+import VerifyAccount from '~/components/share/auth/reset/VerifyAccount.vue'
 import type { RequestCodeResult } from '~~/shared/types/auth'
 import { API_SUCCESS_CODE } from '~~/shared/types/api'
 import type { ApiResult } from '~~/shared/types/api'

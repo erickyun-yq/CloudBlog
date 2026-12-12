@@ -69,7 +69,7 @@ const { websiteInfo } = storeToRefs(useWebsiteStore())
           :href="websiteInfo.websiteUrl"
           target="_blank"
           class="min-w-0 truncate hover:text-(--footer-text-hover) px-2 rounded-full hover:bg-(--footer-btn-hover)/20"
-        >{{ websiteInfo.title }}</NuxtLink>
+        >{{ websiteInfo.copyright }}</NuxtLink>
       </div>
       <div
         v-if="websiteInfo.icpNumber"
