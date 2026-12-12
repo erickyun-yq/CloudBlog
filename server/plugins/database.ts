@@ -33,14 +33,19 @@ export default defineNitroPlugin(async () => {
 
   await db.sql`
     CREATE TABLE IF NOT EXISTS card_blogger_i18n (
+       locale VARCHAR(10) NOT NULL PRIMARY KEY,
        blogger_name VARCHAR(12) NOT NULL,
+       avatar VARCHAR(28) NOT NULL,
        motto VARCHAR(64) NOT NULL,
        small_motto VARCHAR(24) NOT NULL,
+       icons VARCHAR(255) NOT NULL DEFAULT '[]',
        encouragement VARCHAR(255) NOT NULL,
-       description VARCHAR(255) NOT NULL,
-       locale VARCHAR(10) NOT NULL,
-       PRIMARY KEY (blogger_name, locale)
+       description VARCHAR(255) NOT NULL
     )
+  `
+  await db.sql`
+    ALTER TABLE card_blogger_i18n
+    ADD COLUMN IF NOT EXISTS icons TEXT NOT NULL DEFAULT '[]'
   `
 
   await db.sql`
