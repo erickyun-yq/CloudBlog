@@ -32,6 +32,18 @@ export default defineNitroPlugin(async () => {
   `
 
   await db.sql`
+    CREATE TABLE IF NOT EXISTS card_blogger_i18n (
+       blogger_name VARCHAR(12) NOT NULL,
+       motto VARCHAR(64) NOT NULL,
+       small_motto VARCHAR(24) NOT NULL,
+       encouragement VARCHAR(255) NOT NULL,
+       description VARCHAR(255) NOT NULL,
+       locale VARCHAR(10) NOT NULL,
+       PRIMARY KEY (blogger_name, locale)
+    )
+  `
+
+  await db.sql`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       username VARCHAR(64) NOT NULL UNIQUE,
@@ -55,5 +67,4 @@ export default defineNitroPlugin(async () => {
   await db.sql`
     CREATE INDEX IF NOT EXISTS idx_verify_codes_account ON verify_codes (account)
   `
-  console.log('[database] 数据表初始化完成')
 })

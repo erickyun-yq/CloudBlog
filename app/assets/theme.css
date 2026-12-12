@@ -345,6 +345,6 @@
     --footer-bgc: var(--color-neutral-800);
     --footer-br-bgc: var(--color-stone-800);
     --footer-text-hover: #fff;
-    --footer-btn-hover: rgba(24, 118, 241, 0.675);
+    --footer-btn-hover: rgba(79, 149, 241, 0.675);
     --beian-bgc: var(--color-mauve-300);
 }
