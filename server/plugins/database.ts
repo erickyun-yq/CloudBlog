@@ -38,6 +38,7 @@ export default defineNitroPlugin(async () => {
        avatar VARCHAR(28) NOT NULL,
        motto VARCHAR(64) NOT NULL,
        small_motto VARCHAR(24) NOT NULL,
+       online_icon VARCHAR(64) NOT NULL,
        icons TEXT NOT NULL DEFAULT '[]',
        encouragement VARCHAR(255) NOT NULL,
        description VARCHAR(255) NOT NULL

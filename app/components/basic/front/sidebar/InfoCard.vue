@@ -99,13 +99,30 @@ onMounted(() => {
         class="w-full h-2/3 flex"
         :class="isShow ? 'items-center justify-center' : 'flex-col items-start justify-start'"
       >
-        <UAvatar
-          v-if="isShow"
-          :src="bloggerInfo.avatar"
-          alt="blogger"
-          class="w-34 h-34 rounded-full"
-          loading="lazy"
-        />
+        <template v-if="isShow">
+          <UChip
+            size="3xl"
+            :ui="{ root: 'ring-7 rounded-full text-white', base: 'bg-transparent text-2xl ring-0 rounded-full' }"
+            position="bottom-right"
+            inset
+          >
+            <UAvatar
+              :src="bloggerInfo.avatar"
+              alt="blogger"
+              class="w-34 h-34"
+              loading="lazy"
+            />
+            <template #content>
+              <span class="relative -top-3 inline-flex rounded-full text-white ring-7">
+                <UIcon
+                  :name="bloggerInfo.onlineIcon"
+                  class="h-6.5 w-6.5 scale-125"
+                />
+              </span>
+            </template>
+          </UChip>
+        </template>
+
         <template v-else>
           <div
             v-for="(value, index) in bloggerInfo.description"

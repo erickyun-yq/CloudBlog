@@ -11,6 +11,7 @@ interface BloggerInfoRow extends Record<string, unknown> {
   avatar: unknown
   motto: unknown
   small_motto: unknown
+  online_icon: unknown
   icons: unknown
   encouragement: unknown
   description: unknown
@@ -91,6 +92,7 @@ export default defineEventHandler(async (event) => {
             avatar: toString(row.avatar),
             motto: toString(row.motto),
             smallMotto: toString(row.small_motto),
+            onlineIcon: toString(row.online_icon),
             icons: toStringArray(row.icons).map(toIconInfo),
             encouragement: toStringArray(row.encouragement),
             description: toStringArray(row.description),
