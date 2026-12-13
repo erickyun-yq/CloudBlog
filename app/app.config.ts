@@ -9,7 +9,7 @@ export default defineAppConfig({
       variants: {
         overlay: {
           true: {
-            overlay: 'bg-(--ui-mask)/28'
+            overlay: 'bg-(--ui-mask)/43'
           }
         }
       }

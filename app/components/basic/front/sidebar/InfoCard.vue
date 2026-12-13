@@ -8,6 +8,10 @@ const { bloggerInfo } = storeToRefs(useBlogInfoStore())
 const isShow = ref(true)
 const funEvent = ref()
 
+const props = defineProps<{
+  color: string
+}>()
+
 const clickSwitchFun = () => {
   const encouragement = bloggerInfo.value.encouragement
   if (encouragement.length === 0) {
@@ -70,7 +74,8 @@ onMounted(() => {
     @mouseleave="isShow = true"
   >
     <Card
-      class="w-full h-full flex flex-col justify-center py-2! px-7!"
+      class="w-full h-full flex flex-col justify-center py-4! px-7!"
+      :style="{ backgroundColor: props.color }"
       theme="dark"
       spotlight-color="#ffffff"
       :intensity="0.05"
@@ -87,8 +92,9 @@ onMounted(() => {
       <div class="w-full h-1/5 flex items-center justify-center">
         <div
           class="
-        text-sm font-medium cursor-pointer rounded-full hover:bg-mist-50/80
-        hover:scale-110 px-4 py-1 bg-amber-200/20"
+        text-sm font-medium cursor-pointer rounded-full hover:bg-gray-200/80 active:scale-85
+        hover:scale-115 hover:text-(--info-card-hover-color) px-4 py-1 bg-amber-200/20 backdrop-blur-xl"
+          :style="{ '--info-card-hover-color': props.color }"
           @click="clickSwitchFun"
         >
           {{ funEvent }}
@@ -96,7 +102,7 @@ onMounted(() => {
       </div>
       <div
         v-auto-animate="avatarAnimation"
-        class="w-full h-2/3 flex"
+        class="w-full h-3/5 flex"
         :class="isShow ? 'items-center justify-center' : 'flex-col items-start justify-start'"
       >
         <template v-if="isShow">
@@ -134,7 +140,7 @@ onMounted(() => {
         </template>
       </div>
 
-      <div class="w-full h-1/3 flex items-center justify-start">
+      <div class="w-full h-1/5 flex items-center justify-start">
         <div class="flex flex-col items-start w-1/2">
           <NuxtLink to="/about">
             <div class="text-lg font-medium">
@@ -150,7 +156,10 @@ onMounted(() => {
             v-for="value in bloggerInfo.icons"
             class="
               cursor-pointer w-9 h-9 rounded-full flex items-center justify-center
-              ml-2 bg-amber-200/20 hover:bg-mist-50/80 hover:scale-110"
+              ml-2 bg-amber-200/20 transition-all duration-150 active:scale-75
+              hover:bg-mist-50/80 hover:scale-110 hover:text-(--info-card-hover-color)
+              "
+            :style="{ '--info-card-hover-color': props.color }"
             :href="value.link"
             target="_blank"
           >
