@@ -36,8 +36,7 @@ const items = computed<NavigationMenuItem[]>(() => [
     target: '_blank'
   },
   {
-    label: '',
-    to: '',
+    label: ''
   },
   {
     label: $t('footerChangelog'),

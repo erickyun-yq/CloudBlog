@@ -2,7 +2,6 @@
 import BasicPageShell from '~/components/basic/front/BasicPageShell.vue'
 
 const { t } = useI18n()
-definePageMeta({ alias: ['/donate'] })
 useHead(() => ({ title: t('footerDonate') }))
 </script>
 

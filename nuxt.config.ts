@@ -99,6 +99,19 @@ export default defineNuxtConfig({
     }
   },
 
+  hooks: {
+    'pages:extend'(pages) {
+      for (const page of pages) {
+        const file = page.file?.replace(/\\/g, '/')
+        if (!file?.includes('/pages/front/')) {
+          continue
+        }
+
+        page.path = page.path.replace(/^\/front(?=\/|$)/, '') || '/'
+      }
+    },
+  },
+
   eslint: {
     checker: {
       eslintPath: 'eslint',

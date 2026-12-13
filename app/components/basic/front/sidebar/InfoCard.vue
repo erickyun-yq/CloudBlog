@@ -139,7 +139,7 @@ onMounted(() => {
           >
             <UIcon
               :name="value.icon"
-              class="w-6 h-6"
+              class="w-5.5 h-5.5"
             />
           </NuxtLink>
         </div>
