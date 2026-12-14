@@ -61,13 +61,13 @@ const { websiteInfo } = storeToRefs(useWebsiteStore())
   >
     <template #left>
       <div class="flex min-w-0 flex-row gap-1 justify-start overflow-hidden mb-1 font-medium">
-        <p class="min-w-0 truncate">
+        <p class="min-w-0 truncate pt-1.25 pb-0.75">
           ©{{ websiteInfo.establishedTime }} - {{ new Date().getFullYear() }} By
         </p>
         <NuxtLink
           :href="websiteInfo.websiteUrl"
           target="_blank"
-          class="min-w-0 truncate hover:text-(--footer-text-hover) px-2 py-0.5 rounded-full hover:bg-(--footer-btn-hover)/20"
+          class="min-w-0 truncate hover:text-(--footer-text-hover) px-2 pt-1.25 pb-0.75 rounded-full hover:bg-(--footer-btn-hover)/20"
         >{{ websiteInfo.copyright }}</NuxtLink>
       </div>
       <div
@@ -113,7 +113,7 @@ const { websiteInfo } = storeToRefs(useWebsiteStore())
                  locale == 'en' ? 'max-xl:text-[13px]' : '',
           ],
           linkLabelExternalIcon: 'hidden',
-          linkLabel: `px-2 py-1 rounded-full hover:bg-(--footer-btn-hover)/20`,
+          linkLabel: `px-2 pt-1.25 pb-0.75 rounded-full hover:bg-(--footer-btn-hover)/20`,
         }"
       />
     </template>
