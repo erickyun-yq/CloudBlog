@@ -40,12 +40,13 @@ export default defineNuxtConfig({
 
   routeRules: {
     // 路由规则配置，详情见https://nuxtjs.org.cn/docs/4.x/guide/concepts/rendering#route-rules
-    '/': { prerender: true },
-    '/products': { isr: true },
-    '/blog': { isr: true },
-    '/admin/**': { ssr: false },
-    '/old-page': { redirect: '/new-page' }
+    '/': { prerender: true, appLayout: 'web' },
+    '/admin/**': { ssr: false, appLayout: 'control' },
+    '/friends': { ssr: true, appLayout: 'web' },
+    '/article/**': { ssr: true, appLayout: 'article' },
+    '/docs/**': { isr: true, appLayout: 'docs' },
   },
+
   compatibilityDate: '2026-05-28',
 
   nitro: {

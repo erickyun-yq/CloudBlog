@@ -69,12 +69,12 @@ onMounted(() => {
 
 <template>
   <div
-    class="w-full h-88 select-none"
+    class="w-full h-82 select-none"
     @mouseenter="isShow = false"
     @mouseleave="isShow = true"
   >
     <Card
-      class="w-full h-full flex flex-col justify-center py-4! px-7!"
+      class="w-full h-full flex flex-col justify-center py-2.5! px-5!"
       :style="{ backgroundColor: props.color }"
       theme="dark"
       spotlight-color="#ffffff"

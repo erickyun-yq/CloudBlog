@@ -25,6 +25,7 @@ if (!page.value) {
 <template>
   <ContentRenderer
     v-if="page"
+    class="w-full mr-6 ml-2 px-8 ring-1"
     :value="page"
   />
 </template>
