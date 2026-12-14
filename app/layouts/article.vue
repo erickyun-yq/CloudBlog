@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import NavigationBar from '~/layouts/front/NavigationBar.vue'
-import Footer from '~/layouts/front/Footer.vue'
-import SideBar from './front/SideBar.vue'
+import NavigationBar from '~/components/xpage/web/NavigationBar.vue'
+import Footer from '~/components/xpage/web/Footer.vue'
+import SideBar from '~/components/xpage/web/SideBar.vue'
 </script>
 
 <template>

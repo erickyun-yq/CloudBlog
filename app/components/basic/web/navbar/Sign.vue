@@ -3,8 +3,8 @@ import AuthLogo from '~/components/basic/web/navbar/login/AuthLogo.vue'
 import OAuth from '~/components/share/auth/method/OAuth.vue'
 import HTooltip from '~/components/share/utils/HTooltip.vue'
 import AuthLogin from '~/components/basic/web/navbar/login/AuthLogin.vue'
-import ForgetPassword from '../../web/navbar/login/ForgetPassword.vue'
-import RegisterAccount from '../../web/navbar/login/RegisterAccount.vue'
+import ForgetPassword from '~/components/basic/web/navbar/login/ForgetPassword.vue'
+import RegisterAccount from '~/components/basic/web/navbar/login/RegisterAccount.vue'
 
 const open = ref(false)
 const useType = ref('login-type')
