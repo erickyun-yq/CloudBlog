@@ -78,7 +78,7 @@ onMounted(() => {
       :style="{ backgroundColor: props.color }"
       theme="dark"
       spotlight-color="#ffffff"
-      :intensity="0.05"
+      :intensity="0.1"
       :spotlight-size="144"
       :softness="0.7"
       shape="circle"
@@ -119,10 +119,10 @@ onMounted(() => {
               loading="lazy"
             />
             <template #content>
-              <span class="relative -top-3 inline-flex rounded-full text-white ring-7">
+              <span class="relative -top-2 inline-flex rounded-full text-white ring-7">
                 <UIcon
                   :name="bloggerInfo.onlineIcon"
-                  class="h-6.5 w-6.5 scale-125"
+                  class="h-5.5 w-5.5 scale-125"
                 />
               </span>
             </template>

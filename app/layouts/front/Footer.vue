@@ -67,7 +67,7 @@ const { websiteInfo } = storeToRefs(useWebsiteStore())
         <NuxtLink
           :href="websiteInfo.websiteUrl"
           target="_blank"
-          class="min-w-0 truncate hover:text-(--footer-text-hover) px-2 rounded-full hover:bg-(--footer-btn-hover)/20"
+          class="min-w-0 truncate hover:text-(--footer-text-hover) px-2 py-0.5 rounded-full hover:bg-(--footer-btn-hover)/20"
         >{{ websiteInfo.copyright }}</NuxtLink>
       </div>
       <div
