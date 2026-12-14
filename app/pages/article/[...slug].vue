@@ -4,7 +4,7 @@ const contentPath = decodeURI(route.path)
 const slug = Array.isArray(route.params.slug)
   ? route.params.slug.join('/')
   : route.params.slug
-const contentStem = `docus/${slug}`
+const contentStem = `article/${slug}`
 
 const { data: page } = await useAsyncData('page-' + contentPath, async () => {
   const pageByPath = await queryCollection('content').path(contentPath).first()

@@ -29,7 +29,7 @@ export default defineNitroPlugin(async () => {
 
     await db.sql`
       INSERT INTO website_info_i18n (website, title, description, copyright, locale)
-      SELECT website, '云梦随记小园', '记录生活、技术与灵感的小园地', 'S云梦随记小园', 'zh-CN'
+      SELECT website, '云梦随记小园', '记录生活、技术与灵感的小园地', '云梦随记小园', 'zh-CN'
       FROM website_info
       ON CONFLICT (website, locale) DO UPDATE SET
         title = EXCLUDED.title,

@@ -103,11 +103,11 @@ export default defineNuxtConfig({
     'pages:extend'(pages) {
       for (const page of pages) {
         const file = page.file?.replace(/\\/g, '/')
-        if (!file?.includes('/pages/front/')) {
+        if (!file?.includes('/pages/xweb/')) {
           continue
         }
 
-        page.path = page.path.replace(/^\/front(?=\/|$)/, '') || '/'
+        page.path = page.path.replace(/^\/xweb(?=\/|$)/, '') || '/'
       }
     },
   },
