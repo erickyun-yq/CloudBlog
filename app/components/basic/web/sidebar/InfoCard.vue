@@ -14,6 +14,7 @@ const props = defineProps<{
 
 const clickSwitchFun = () => {
   const encouragement = bloggerInfo.value.encouragement
+  console.log(encouragement)
   if (encouragement.length === 0) {
     funEvent.value = ''
     return
@@ -93,7 +94,7 @@ onMounted(() => {
         <div
           class="
         text-sm font-medium cursor-pointer rounded-full hover:bg-gray-200/80 active:scale-85
-        hover:scale-115 hover:text-(--info-card-hover-color) px-4 py-1 bg-amber-200/20 backdrop-blur-xl"
+        hover:scale-115 hover:text-(--info-card-hover-color) px-4 pt-1 pb-0.5 bg-amber-200/20 backdrop-blur-xl"
           :style="{ '--info-card-hover-color': props.color }"
           @click="clickSwitchFun"
         >
@@ -154,6 +155,7 @@ onMounted(() => {
         <div class="flex flex-row items-center justify-end w-1/2">
           <NuxtLink
             v-for="value in bloggerInfo.icons"
+            :key="value.link"
             class="
               cursor-pointer w-9 h-9 rounded-full flex items-center justify-center
               ml-2 bg-amber-200/20 transition-all duration-150 active:scale-75

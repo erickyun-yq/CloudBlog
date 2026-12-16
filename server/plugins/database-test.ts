@@ -60,8 +60,9 @@ export default defineNitroPlugin(async () => {
         ('物联网', 'Internet of Things'),
         ('网络安全', 'Cybersecurity'),
         ('前端开发', 'Frontend Development'),
-        ('后端开发', 'Backend Development');
-      `
+        ('后端开发', 'Backend Development')
+      ON CONFLICT DO NOTHING
+    `
   }
 
   console.log('[database] 数据表数据初始化完成')
