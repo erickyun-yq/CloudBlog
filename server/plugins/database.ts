@@ -46,6 +46,16 @@ export default defineNitroPlugin(async () => {
   `
 
   await db.sql`
+    ALTER TABLE card_blogger_i18n
+    ADD COLUMN IF NOT EXISTS avatar VARCHAR(28) NOT NULL DEFAULT '/avatar.webp'
+  `
+
+  await db.sql`
+    ALTER TABLE card_blogger_i18n
+    ADD COLUMN IF NOT EXISTS online_icon VARCHAR(64) NOT NULL DEFAULT 'noto:grimacing-face'
+  `
+
+  await db.sql`
     CREATE TABLE IF NOT EXISTS article_categories (
        id SERIAL PRIMARY KEY,
        name VARCHAR(64) NOT NULL UNIQUE,

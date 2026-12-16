@@ -25,19 +25,19 @@ const { websiteInfo } = storeToRefs(useWebsiteStore())
           </div>
           <nav class="max-sm:hidden flex items-center gap-1">
             <button class="text-base px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:bg-(--ui-nav-cpt-bg)">
-              文章
+              {{ $t('navArticles') }}
             </button>
             <button class="text-base px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:bg-(--ui-nav-cpt-bg)">
-              专栏
+              {{ $t('navColumns') }}
             </button>
             <button class="text-base px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:bg-(--ui-nav-cpt-bg)">
-              项目
+              {{ $t('navProjects') }}
             </button>
             <button class="text-base px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:bg-(--ui-nav-cpt-bg)">
-              我的
+              {{ $t('navAbout') }}
             </button>
             <button class="text-base px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors hover:bg-(--ui-nav-cpt-bg)">
-              影集
+              {{ $t('navGallery') }}
             </button>
           </nav>
         </div>

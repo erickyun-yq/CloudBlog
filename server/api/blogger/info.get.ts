@@ -76,6 +76,7 @@ export default defineEventHandler(async (event) => {
         SELECT
           c.blogger_name, 
           c.avatar, 
+          c.online_icon,
           c.motto, 
           c.small_motto, 
           c.icons,
