@@ -22,6 +22,13 @@ export default defineNuxtConfig({
     database: {
       type: 'postgresql',
       url: env.CONTENT_DATABASE_URL!,
+    },
+    build: {
+      markdown: {
+        toc: {
+          depth: 5,
+        },
+      },
     }
   },
 

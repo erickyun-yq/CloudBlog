@@ -20,12 +20,40 @@ const { data: page } = await useAsyncData('page-' + contentPath, async () => {
 if (!page.value) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 }
+
+watch(
+  () => route.hash,
+  async (hash) => {
+    if (!import.meta.client || !hash) {
+      return
+    }
+
+    await nextTick()
+    const id = decodeURIComponent(hash.slice(1))
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <ContentRenderer
     v-if="page"
-    class="w-full mr-6 ml-2 px-8 ring-1"
+    class="article-content w-full mr-6 ml-2 px-8 ring-1"
     :value="page"
   />
 </template>
+
+<style scoped>
+.article-content :deep(h5),
+.article-content :deep(h6) {
+  scroll-margin-top: calc(24px + 45px + var(--ui-header-height));
+}
+
+@media (min-width: 1024px) {
+  .article-content :deep(h5),
+  .article-content :deep(h6) {
+    scroll-margin-top: calc(24px + var(--ui-header-height));
+  }
+}
+</style>
