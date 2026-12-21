@@ -45,15 +45,12 @@ watch(
 </template>
 
 <style scoped>
+.article-content :deep(h1),
+.article-content :deep(h2),
+.article-content :deep(h3),
+.article-content :deep(h4),
 .article-content :deep(h5),
 .article-content :deep(h6) {
-  scroll-margin-top: calc(24px + 45px + var(--ui-header-height));
-}
-
-@media (min-width: 1024px) {
-  .article-content :deep(h5),
-  .article-content :deep(h6) {
-    scroll-margin-top: calc(24px + var(--ui-header-height));
-  }
+  scroll-margin-top: calc(3.625rem + 1.5rem);
 }
 </style>
