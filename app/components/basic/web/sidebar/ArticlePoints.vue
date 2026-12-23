@@ -31,7 +31,11 @@ const articleLinks = computed(() =>
 </script>
 
 <template>
-  <div class="sidebar w-full rounded-xl border bg-black py-4 px-3">
+  <div class="sidebar w-full rounded-xl border bg-white py-3 px-4" v-if="articleLinks.length">
+    <div class="flex flex-row justify-start items-center py-1.5">
+      <UIcon name="arcticons:bookcatalogue" size="18"></UIcon>
+      <p>{{ $t('catalogue') }}</p>
+    </div>
     <div
       v-for="article in articleLinks"
       :key="article.path"
