@@ -6,9 +6,9 @@
 
 ​       jwt一般适用于身份验证、授权、信息交换、单点登录等场景，以下介绍两种：
 
-​       (1) 身份验证（Authentication）：JWT可以被用作用户登录的身份验证凭证。当用户成功登录后，服务端可以生成一个包含用户信息的JWT，并将其返回给客户端。以后，客户端在每次请求时都会携带这个JWT，服务端通过验证JWT的签名来确认用户的身份。
+​       (1) 身份验证(Authentication)：JWT可以被用作用户登录的身份验证凭证。当用户成功登录后，服务端可以生成一个包含用户信息的JWT，并将其返回给客户端。以后，客户端在每次请求时都会携带这个JWT，服务端通过验证JWT的签名来确认用户的身份。
 
-​      (2) 单点登录（Single Sign-On)：JWT可以被用于支持单点登录，使得用户在多个应用之间只需要登录一次即可使用多个应用，从而提供用户体验。
+​      (2) 单点登录(Single Sign-On)：JWT可以被用于支持单点登录，使得用户在多个应用之间只需要登录一次即可使用多个应用，从而提供用户体验。
 
 好处：
 
@@ -30,7 +30,7 @@ xxxxx.yyyyy.zzzzz
 
 ​     (1)  JWT头部是一个描述JWT元数据的JSON对象，通常如下：
 
-```
+```JSON
 {
   "alg": "HS256",
   "typ": "JWT",
@@ -53,7 +53,7 @@ jti: jwt的唯一身份标识，主要用来作为一次性token,从而回避重
 
 另外还可以自定义私有字段：
 
-```
+```JSON
 {
   "admin": true
 }
@@ -92,7 +92,7 @@ HMACSHA256(base64UrlEncode(header) + "." +base64UrlEncode(payload),secret)
 
 在项目中新建JwtTokenUtil类
 
-```
+```JAVA
 public class JwtTokenUtil {
 
     //设置密钥
@@ -174,7 +174,7 @@ public class JwtTokenUtil {
 
 需要注意的是一般JWT会提供decode(String token) ，这个方法并不会提供secret验证，无法验证token签名的安全性，一般JJWT依赖使用
 
-```
+```JAVA
 
  /**
      *  从jwt中获取 载荷 信息
@@ -194,7 +194,7 @@ public class JwtTokenUtil {
 
 我这里使用：
 
-```
+```JAVA
   //验证token是否有效
  JWTVerifier verification = JWT.require(Algorithm.HMAC256(secret)).build();
  DecodedJWT decodedJWT= verification.verify(token);

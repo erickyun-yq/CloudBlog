@@ -68,7 +68,8 @@ async function updateExpandableCodeBlocks() {
       toolbar.append(createCodeAction('copy', '复制代码', 'M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M6 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z'))
     }
 
-    const isExpandable = block.scrollHeight > block.clientHeight
+    const isExpandable = !!code
+      && (block.scrollHeight > block.clientHeight || code.scrollHeight > code.clientHeight)
     block.classList.toggle('is-expandable', isExpandable)
     let toggleButton = toolbar.querySelector<HTMLButtonElement>('[data-code-action="toggle"]')
     if (isExpandable && !toggleButton) {
@@ -79,14 +80,26 @@ async function updateExpandableCodeBlocks() {
       toggleButton.remove()
       block.classList.remove('is-expanded')
     }
-    if (isExpandable && toggleButton) {
+
+    let footer = block.querySelector<HTMLElement>(':scope > .code-footer')
+    if (isExpandable && !footer) {
+      footer = document.createElement('div')
+      footer.className = 'code-footer'
+      footer.append(createCodeAction('toggle', '展开代码', 'M6 9l6 6 6-6'))
+      block.append(footer)
+    }
+    else if (!isExpandable && footer) {
+      footer.remove()
+    }
+
+    if (isExpandable) {
       const isExpanded = block.classList.contains('is-expanded')
-      toggleButton.setAttribute('aria-label', isExpanded ? '收起代码' : '展开代码')
-      toggleButton.title = isExpanded ? '收起代码' : '展开代码'
-      toggleButton.querySelector('path')?.setAttribute(
-        'd',
-        isExpanded ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
-      )
+      block.querySelectorAll<HTMLButtonElement>('[data-code-action="toggle"]').forEach((button) => {
+        const label = isExpanded ? '收起代码' : '展开代码'
+        button.setAttribute('aria-label', label)
+        button.title = label
+        button.classList.toggle('is-expanded', isExpanded)
+      })
     }
   })
 }
@@ -109,15 +122,29 @@ function addCodeLineNumbers(code: HTMLElement) {
   }
 
   lines.forEach((line, index) => {
-    if (line.querySelector(':scope > .line-number')) {
-      return
+    let number = line.querySelector<HTMLElement>(':scope > .line-number')
+    let content = line.querySelector<HTMLElement>(':scope > .line-content')
+    if (!content) {
+      content = document.createElement('span')
+      content.className = 'line-content'
+      Array.from(line.childNodes).forEach((child) => {
+        if (child !== number) {
+          content?.append(child)
+        }
+      })
+      line.append(content)
     }
+    const indentation = content.textContent?.match(/^[\t ]*/)?.[0] ?? ''
+    const indentColumns = indentation.replace(/\t/g, '    ').length
+    content.style.setProperty('--code-indent', `${indentColumns}ch`)
 
-    const number = document.createElement('span')
-    number.className = 'line-number'
-    number.setAttribute('aria-hidden', 'true')
-    number.textContent = line.getAttribute('line') || String(index + 1)
-    line.prepend(number)
+    if (!number) {
+      number = document.createElement('span')
+      number.className = 'line-number'
+      number.setAttribute('aria-hidden', 'true')
+      number.textContent = line.getAttribute('line') || String(index + 1)
+      line.prepend(number)
+    }
   })
 }
 
@@ -149,7 +176,7 @@ async function copyCodeBlock(block: HTMLElement, status: HTMLElement) {
   const code = block.querySelector('code')
   const lines = code?.querySelectorAll(':scope > .line')
   const source = lines?.length
-    ? Array.from(lines, line => (line.textContent ?? '').replace(/\r?\n$/, '')).join('\n')
+    ? Array.from(lines, line => (line.querySelector(':scope > .line-content')?.textContent ?? '').replace(/\r?\n$/, '')).join('\n')
     : code?.textContent ?? ''
 
   try {
@@ -189,12 +216,11 @@ async function handleCodeBlockClick(event: MouseEvent) {
   if (button.dataset.codeAction === 'toggle') {
     const isExpanded = block.classList.toggle('is-expanded')
     const label = isExpanded ? '收起代码' : '展开代码'
-    const path = isExpanded
-      ? 'M6 15l6-6 6 6'
-      : 'M6 9l6 6 6-6'
-    button.setAttribute('aria-label', label)
-    button.title = label
-    button.querySelector('path')?.setAttribute('d', path)
+    block.querySelectorAll<HTMLButtonElement>('[data-code-action="toggle"]').forEach((toggleButton) => {
+      toggleButton.setAttribute('aria-label', label)
+      toggleButton.title = label
+      toggleButton.classList.toggle('is-expanded', isExpanded)
+    })
   }
 }
 
@@ -237,13 +263,15 @@ watch(
 
 .article-content {
   --md-text: #1f2328;
-  --md-heading: #1f2328;
+  --md-heading: var(--ui-text-highlighted);
   --md-link: #0969da;
   --md-muted: #59636e;
   --md-border: #d1d9e0;
   --md-inline-code: rgba(175, 184, 193, 0.2);
   --md-code-bg: #f6f8fa;
+  --md-footer-shadow: rgba(31, 35, 40, 0.12);
   --md-table-row: #f6f8fa;
+  --md-table-header: #f0f2f4;
   --md-surface: #fff;
 
   color: var(--md-text);
@@ -258,13 +286,14 @@ watch(
 
 .dark .article-content {
   --md-text: #e6edf3;
-  --md-heading: #e6edf3;
   --md-link: #4493f8;
   --md-muted: #9198a1;
   --md-border: #3d444d;
   --md-inline-code: rgba(110, 118, 129, 0.4);
   --md-code-bg: #161b22;
+  --md-footer-shadow: rgba(0, 0, 0, 0.28);
   --md-table-row: #151b23;
+  --md-table-header: #1c2128;
   --md-surface: #0d1117;
 }
 
@@ -304,6 +333,10 @@ watch(
   margin-bottom: 16px;
 }
 
+.article-content :deep(p) {
+  text-indent: 2em;
+}
+
 .article-content :deep(a) {
   color: var(--md-link);
   text-decoration: none;
@@ -327,13 +360,16 @@ watch(
 }
 
 .article-content :deep(pre) {
+  --md-code-header-height: 56px;
+  --md-code-footer-height: 24px;
+
   position: relative;
   box-sizing: border-box;
   max-height: 256px;
-  padding: 56px 16px 16px;
+  padding: var(--md-code-header-height) 16px 16px;
   overflow-x: auto;
   overflow-y: clip;
-  font-size: 85%;
+  font-size: 1em;
   line-height: 1.45;
   background: var(--md-code-bg);
   border-radius: calc(var(--ui-radius) * 3);
@@ -377,11 +413,14 @@ watch(
   border: 0;
   border-radius: 6px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease;
 }
 
-.article-content :deep(.code-action:hover) {
+.article-content :deep(.code-action:hover),
+.article-content :deep(.code-action:active) {
   color: var(--md-heading);
-  background: var(--md-inline-code);
+  background: transparent;
 }
 
 .article-content :deep(.code-action:focus-visible) {
@@ -390,8 +429,19 @@ watch(
 }
 
 .article-content :deep(.code-action svg) {
-  width: 16px;
-  height: 16px;
+  display: block;
+  width: 19px;
+  height: 19px;
+  transition: transform 220ms ease, opacity 180ms ease;
+}
+
+.article-content :deep(.code-action[data-code-action="toggle"].is-expanded svg) {
+  transform: rotate(180deg);
+  opacity: 0.75;
+}
+
+.article-content :deep(.code-action:hover svg) {
+  opacity: 0.75;
 }
 
 .article-content :deep(.code-copy-status) {
@@ -400,39 +450,89 @@ watch(
 }
 
 .article-content :deep(pre.is-expandable) {
-  padding-bottom: 42px;
-}
-
-.article-content :deep(pre.is-expandable:not(.is-expanded)::after) {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 36px;
-  background: linear-gradient(transparent, var(--md-code-bg) 55%);
-  content: '';
+  padding-bottom: 24px;
 }
 
 .article-content :deep(pre.is-expandable.is-expanded) {
   max-height: none;
-  overflow: auto;
+  padding-bottom: calc(var(--md-code-footer-height) + 16px);
+  overflow: visible;
+}
+
+.article-content :deep(pre.is-expandable:not(.is-expanded) code) {
+  max-height: calc(256px - var(--md-code-header-height) - var(--md-code-footer-height) - 2px);
+  overflow: hidden;
+}
+
+.article-content :deep(pre.is-expanded code) {
+  max-height: none;
+  overflow: visible;
+}
+
+.article-content :deep(.code-footer) {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  box-sizing: border-box;
+  height: 24px;
+  place-items: center;
+  background: transparent;
+  box-shadow: 0 -2px 8px var(--md-footer-shadow);
+}
+
+.article-content :deep(.code-footer .code-action) {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.article-content :deep(pre.is-expanded .code-footer) {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
 }
 
 .article-content :deep(pre code) {
   display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   padding: 0;
   background: transparent;
 }
 
 .article-content :deep(pre code > .line) {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  column-gap: 1em;
+  align-items: stretch;
+}
+
+.article-content :deep(.line-content) {
   display: block;
+  min-width: 0;
+  padding-left: var(--code-indent, 0ch);
+  text-indent: calc(0ch - var(--code-indent, 0ch));
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .article-content :deep(.line-number) {
-  display: inline-block;
+  display: flex;
   box-sizing: border-box;
-  width: 3em;
-  margin-right: 1em;
+  align-items: flex-start;
+  justify-content: flex-end;
   padding-right: 0.75em;
   color: var(--md-muted);
   text-align: right;
@@ -452,6 +552,12 @@ watch(
   border: 1px solid var(--md-border);
 }
 
+.article-content :deep(th) {
+  font-weight: 600;
+  background: var(--md-table-header);
+  border-bottom-width: 2px;
+}
+
 .article-content :deep(tr:nth-child(2n)) {
   background: var(--md-table-row);
 }
@@ -466,5 +572,11 @@ watch(
 .article-content :deep(img) {
   max-width: 100%;
   border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-content :deep(.code-action svg) {
+    transition: none;
+  }
 }
 </style>
